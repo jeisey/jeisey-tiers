@@ -1464,7 +1464,7 @@ Re-run `scripts/probe_sleeper_trending_coverage.py` before changing the request.
 network I/O and keep intermediates in `--work` (use `data/draft-v2/`, which is git-ignored).
 
 ```bash
-# 1. The rolling folds, and the out-of-fold predictions the depth stage learns from (~15 min).
+# 1. The rolling folds, and the out-of-fold predictions the depth stage learns from (~15 min on 4 cores).
 uv run python -m ffdraft.draft_v2 develop --work data/draft-v2 --workers 4
 # 2. The artifact, models/shadow/intrinsic-anchor-blend-v2. Deterministic.
 uv run python -m ffdraft.draft_v2 train --work data/draft-v2 --workers 4
@@ -1478,9 +1478,9 @@ uv run python -m ffdraft.draft_v2 card
 
 1. After week 17 is final, re-score the holdout over the whole season as a check (a change of
    verdict is a finding to record, not a reason to tune).
-2. Refit on 2014–2026 once `scripts/retrain_gate.py` says 2026 is complete: set
-   `last_training_season` to 2026, rerun `develop` so 2026 has out-of-fold predictions (the
-   depth stage then learns from two seasons), then `train`.
+2. Refit on 2014–2026 once `scripts/retrain_gate.py` says 2026 is complete: `develop` and then
+   `train`, both with `--last-season 2026` and with their own `--report` and `--output` so the
+   evidence and the scored artifact are kept. The depth stage then learns from two seasons.
 3. In the last days before the 2027 anchor, pin that week's `db_playerids.csv` commit and
    digest in `config/anchor-team-snapshots.yaml`. The loader refuses a commit after the anchor
    and a season with no pin.

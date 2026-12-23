@@ -8774,7 +8774,7 @@ search; the false all-kicked-off notice now also requires no pending or unmodell
 
 ## ADR-119 — Draft model v2: the team at the draft, a blended model, and one sealed comparison with v1
 
-**Status:** proposed, 2026-12-23. **Relies on:** ADR-002 (no market input), ADR-018/022 (no
+**Status:** proposed, 2026-12-23; the holdout passed. **Relies on:** ADR-002 (no market input), ADR-018/022 (no
 week-1 files), ADR-029 and ADR-036 (the promotion gate, the spent 2025 holdout), ADR-037 (the
 artifact format). **Changes nothing served:** v1 stays in production. ADR-118 is taken by the
 Scorecard branch.
@@ -8809,3 +8809,22 @@ points while they were unsigned in late August (2020–2025) averaged 126 projec
 * **More lagged statistics, a linear member, a bagged hurdle.** No gain or a loss on the folds.
 * **College production.** Not tried: what the survey found suggested little beyond draft slot.
 
+### Evidence
+
+`docs/experiments/draft-v2-2026-12-23/`. Frozen in `70d76ac`, then scored once.
+
+* **2026, weeks 1–15: every clause passed.** All players, MAE 18.59 → 16.93 (95% interval of the
+  change −2.21 to −1.09) and pinball 6.66 → 6.10; drafted pool, MAE 50.19 → 45.16 (−7.33 to −2.85).
+* **2018–2025 folds:** all players, MAE 21.94 → 21.62 (−0.47 to −0.18); drafted pool, 54.21 → 53.77
+  (−0.98 to +0.10), better in six of eight seasons. A typical year should look more like this.
+* **Against ADP**, on the Scorecard's test: v1 65.3% right, v2 66.4%, ADP 67.7%.
+
+### Consequences
+
+* v2 is stored in `models/shadow/` (44 MB) and nothing reads it. It needs four steps before it
+  can serve the 2027 draft (OPERATIONS §16.17): the full-season check, a refit that includes
+  2026, a 2027 team snapshot, and an owner decision to switch.
+* 2026 is spent. It can train the 2027 model and can no longer judge one.
+* v2 depends on a weekly file kept by volunteers. Without that season's snapshot the build stops
+  rather than running blind.
+* The depth stage has seen one season. The refit gives it a second.

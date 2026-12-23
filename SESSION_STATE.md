@@ -4,6 +4,25 @@ This file is durable cross-session state for coding agents. Keep it concise and 
 
 ## Current phase
 
+**Draft model v2 for 2027 — 2026-12-23 (ADR-119).** On `claude/adoring-turing-aoseqh` from `main` at
+`311c6d0`. Nothing served changes.
+
+* **Result.** `intrinsic-anchor-blend-v2` passed `draft_v2_holdout_v1` on 2026 weeks 1–15: drafted
+  pool MAE 50.2 → 45.2, all players 18.6 → 16.9, both intervals clear of zero. The 2018–2025 folds
+  show a much smaller gain (0.4 on the pool); expect that, not 5.0. It still trails ADP's order.
+* **2026 is spent.** Do not tune anything against it. It may train the 2027 refit once week 17 is
+  final.
+* **Traps found.** Filling a missing GSIS id from a later `db_playerids.csv` leaks who lasted.
+  `paired_bootstrap` counts a player once per scoring preset; use
+  `draft_v2.evaluate.clustered_bootstrap`. A position's scoring level in one season does not carry
+  over to the next, so the depth stage removes it.
+* **The Scorecard branch** (`claude/hopeful-newton-7z3m51`, ADR-118) is unmerged. Both branches add
+  to the ends of DECISIONS, MODELING, TASKS and this file, so whichever merges second needs a
+  simple text merge. Numbers were chosen not to clash: ADR-119, MODELING §38, OPERATIONS §16.17.
+* **Next gate:** owner review, then the steps in OPERATIONS §16.17.
+
+## Previous phase
+
 **Skill Tree comparisons, portraits for every card, weekly lines that survive an upstream blank —
 2026-11-06 (ADR-117, PRD CR-037).** On `claude/dreamy-curie-6z2zv4` from `main` at `ce9fe82`.
 Three owner reports, each reproduced on retained artifacts (runs `40690404597`, `42217730020`).

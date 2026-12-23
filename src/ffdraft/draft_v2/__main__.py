@@ -48,19 +48,14 @@ from ffdraft.scoring.horizon import fantasy_horizon
 _KEYS = ["season", "position", "scoring_preset", "player_id"]
 
 
-def _frame_path(work: Path) -> Path:
-    return work / "development-frame.parquet"
+def _folds_path(work: Path, last: int) -> Path:
+    return work / f"out-of-fold-{last}.parquet"
 
 
-def _folds_path(work: Path) -> Path:
-    return work / "out-of-fold.parquet"
-
-
-def _development_frame(work: Path) -> pl.DataFrame:
-    path = _frame_path(work)
+def _development_frame(work: Path, last: int) -> pl.DataFrame:
+    path = work / f"development-frame-{last}.parquet"
     if path.exists():
         return pl.read_parquet(path)
-    last = HOLDOUT_PROTOCOL.last_training_season
     inputs = load_inputs(last_season=last, unfinished=False, snapshot_cache=work / "snapshots")
     seasons = sorted(set(inputs.frame["season"].to_list()))
     frame = attach_outcomes(inputs, seasons)
@@ -90,10 +85,14 @@ def _print(title: str, result: Comparison) -> None:
 
 
 def _develop(args: argparse.Namespace) -> int:
-    frame = _development_frame(args.work)
-    path = _folds_path(args.work)
+    frame = _development_frame(args.work, args.last_season)
+    path = _folds_path(args.work, args.last_season)
     if not path.exists():
-        rolling_predictions(frame, args.folds, workers=args.workers).write_parquet(path)
+        rolling_predictions(
+            frame,
+            range(DEVELOPMENT_FOLDS[0], args.last_season + 1),
+            workers=args.workers,
+        ).write_parquet(path)
     predictions = pl.read_parquet(path)
     folds = sorted(set(predictions["season"].to_list()))
     outcomes = frame.filter(pl.col("season").is_in(folds)).select(*_KEYS, TARGET_COLUMN)
@@ -110,9 +109,9 @@ def _develop(args: argparse.Namespace) -> int:
 
 
 def _train(args: argparse.Namespace) -> int:
-    frame = _development_frame(args.work)
+    frame = _development_frame(args.work, args.last_season)
     out_of_fold = (
-        pl.read_parquet(_folds_path(args.work))
+        pl.read_parquet(_folds_path(args.work, args.last_season))
         .filter(pl.col("model_id") == STAGE_ONE)
         .join(
             frame.select(*_KEYS, DEPTH_COLUMN, TARGET_COLUMN),
@@ -240,8 +239,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         command.add_argument("--work", type=Path, required=True, help="intermediate files")
         command.add_argument("--workers", type=int, default=1)
         command.set_defaults(handler=handler)
+        if name != "holdout":
+            command.add_argument(
+                "--last-season",
+                type=int,
+                default=HOLDOUT_PROTOCOL.last_training_season,
+                help="the newest finished season to use",
+            )
         if name == "develop":
-            command.add_argument("--folds", type=int, nargs="+", default=DEVELOPMENT_FOLDS)
             command.add_argument("--report", type=Path, default=reports / "development.json")
         elif name == "train":
             command.add_argument("--output", type=Path, default=shadow)

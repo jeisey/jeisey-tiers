@@ -12,6 +12,7 @@ argument about what it means.
 | `phase4-simulation-ranking/` | `ffdraft evaluate-simulation` | the Monte Carlo draw count and the fair-ranking statistic (ADR-034) |
 | `phase4-tier-segmentation/` | `ffdraft evaluate-tiers` | the tier algorithm, its penalty and its stability (ADR-035) |
 | `phase4-final-holdout/` | `ffdraft evaluate-intrinsic --final-eval …` | the single evaluation of the sealed 2025 season, and whether the frozen production model is released (ADR-036) |
+| `draft-v2-2026-12-23/` | `python -m ffdraft.draft_v2` | whether `intrinsic-anchor-blend-v2` beats v1 on the sealed 2026 season (ADR-119) |
 
 Three conventions hold across all of them.
 
