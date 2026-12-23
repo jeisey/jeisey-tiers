@@ -45,6 +45,8 @@ RUN_FACTS: tuple[tuple[str, str], ...] = (
     # ADR-096: a withheld weekly layer is a warning, never a gate, so it is stated here.
     ("weekly_target_week", "Start/Sit week"),
     ("weekly_rows", "Start/Sit projections"),
+    # ADR-118: likewise withheld on a warning.
+    ("scorecard", "Scorecard"),
     # ADR-099: the game-day layer. A news-reactive refresh captures only forecasts and the
     # injury report and re-infers offline; the shadow record is private and only counted here.
     ("refresh_kind", "Refresh kind"),

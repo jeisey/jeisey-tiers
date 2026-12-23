@@ -807,6 +807,34 @@ def _build_parser() -> argparse.ArgumentParser:
     ros_build.add_argument("--no-write", action="store_true", help="build without writing files")
     ros_build.set_defaults(handler=_build_ros)
 
+    scorecard = subparsers.add_parser(
+        "build-scorecard",
+        help="grade the served models against the season so far and write scorecard.json",
+    )
+    scorecard.add_argument("--season", type=int, default=None, help="target season")
+    scorecard.add_argument(
+        "--out",
+        type=Path,
+        default=None,
+        help=(
+            "published data directory: the draft board is read from it and scorecard.json is "
+            "written to it"
+        ),
+    )
+    scorecard.add_argument(
+        "--store",
+        type=Path,
+        default=None,
+        help=(
+            "market-data checkout holding the start/sit projections saved before each kickoff; "
+            "without it that model is not graded"
+        ),
+    )
+    scorecard.add_argument("--model", type=Path, default=None, help="ROS model directory")
+    scorecard.add_argument("--as-of", default=None, help="RFC 3339 build timestamp")
+    scorecard.add_argument("--no-write", action="store_true", help="grade without writing a file")
+    scorecard.set_defaults(handler=_build_scorecard)
+
     season_state = subparsers.add_parser(
         "season-state",
         help="report the deterministic season state and product mode (performs network I/O)",
@@ -1932,6 +1960,32 @@ def _build_ros(args: argparse.Namespace) -> int:
     print(f"ros_tiers     : {len(result.records.get('ros_tiers', ()))} record(s)")
     disclosures = result.metadata.get("disclosures", {})
     print(f"long absence  : {disclosures.get('long_absence_players', 0)} player(s) flagged")
+    for path in result.written:
+        print(f"wrote {path}")
+    return _report_gate(result.gate)
+
+
+def _build_scorecard(args: argparse.Namespace) -> int:
+    """Grade the served models. Reads both boards; nothing it writes is read by either."""
+    from ffdraft.pipeline.scorecard import run_scorecard_build
+    from ffdraft.ros.frozen import ROS_MODEL_VERSION, ROS_SERVING_SEASON
+
+    result = run_scorecard_build(
+        season=args.season or ROS_SERVING_SEASON,
+        out_dir=args.out or (repo_root() / DEFAULT_ARTIFACT_DIR),
+        store=args.store,
+        ros_model_dir=args.model or (repo_root() / DEFAULT_MODEL_DIR / ROS_MODEL_VERSION),
+        as_of=parse_utc(args.as_of) if args.as_of else None,
+        write=not args.no_write,
+    )
+    print(f"through week  : {result.through_week or 'none finished'}")
+    for record in result.grades.records:
+        if record["position"] == "ALL":
+            print(
+                f"{record['scoring_preset']:<5}{record['model']:<10}"
+                f"right {record['right_rate']:.1%} of {record['calls']} calls; "
+                f"{record['yardstick']} {record['yardstick_rate']:.1%}; {record['verdict']}",
+            )
     for path in result.written:
         print(f"wrote {path}")
     return _report_gate(result.gate)

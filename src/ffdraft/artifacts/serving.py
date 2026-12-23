@@ -298,6 +298,9 @@ FAMILIES: tuple[Family, ...] = (
             "also_qualifies",
         ),
     ),
+    # ADR-118: the Scorecard, one slice per scoring preset, fetched by its own tab only. No
+    # grade depends on league size and no record names a player.
+    Family("scorecard", "scorecard", "scoring", exclude=("schema_version",)),
 )
 
 #: ADR-116: the fields of ``ros_build_metadata.insights`` the manifest keeps — its status, edition

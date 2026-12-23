@@ -611,6 +611,8 @@ def run_fixture_pipeline(
     gate.extend(insights.checks)
     if insights.records:
         records["insights"] = insights.records
+    # ADR-118: the production grader over the same synthetic season.
+    records["scorecard"] = _scorecard(records, season=season, app=app, build_id=build_id)
     # Portraits over every card surface (`portrait_population_v1`), as the in-season build
     # writes them: the off-roster players the Opportunity Board and the season actuals name
     # (last season's roster identifies them) get the picture the tier board never asked for.
@@ -1669,6 +1671,100 @@ def _insights(
         build_id=build_id,
         schema_version=record_schema_version("insight_story"),
     )
+
+
+def _scorecard(
+    records: Mapping[str, Sequence[Mapping[str, Any]]],
+    *,
+    season: FixtureSeason,
+    app: AppConfig,
+    build_id: str,
+) -> list[dict[str, Any]]:
+    """``scorecard`` (ADR-118) from the fixture season, by the production exams and grader.
+
+    The draft board and ADP are the fixture's own. The fixture holds no past rest-of-season
+    boards and no retained projections, so both are stand-ins made from what it does hold: a
+    preseason rate and the season average, mixed. Start/Sit begins at week 4, as the retained
+    2026 record does.
+    """
+    from ffdraft.scorecard.exams import draft_exams, ros_exams, start_sit_exams
+    from ffdraft.scorecard.grade import grade_exams
+    from ffdraft.weekly.context import scored_position_rows
+    from ffdraft.weekly.frozen import WEEKLY_MODEL_VERSION
+
+    weeks = list(range(1, FIXTURE_THROUGH_WEEK + 1))
+    points = scored_position_rows(
+        season.weekly,
+        app.league.scoring,
+        [FIXTURE_SEASON],
+    ).select(
+        (pl.lit("gsis:") + pl.col("gsis_id")).alias("player_id"),
+        pl.col("week").cast(pl.Int64),
+        "scoring_preset",
+        pl.col("points").cast(pl.Float64),
+    )
+    preseason = pl.DataFrame(
+        [
+            {
+                "player_id": str(record["player_id"]),
+                "scoring_preset": str(record["scoring_preset"]),
+                "position": str(record["position"]),
+                "rate": float(record["expected_points"])
+                / fantasy_horizon(FIXTURE_SEASON).week_count,
+            }
+            for record in records["projections"]
+        ],
+    )
+    boards: dict[int, pl.DataFrame] = {}
+    saved: list[dict[str, Any]] = []
+    for week in weeks[:-1]:
+        board = (
+            preseason.join(
+                points.filter(pl.col("week") <= week)
+                .group_by("player_id", "scoring_preset")
+                .agg(pl.col("points").mean().alias("average")),
+                on=["player_id", "scoring_preset"],
+                how="left",
+            )
+            .with_columns(pl.col("average").fill_null(0.0))
+            .with_columns((0.5 * pl.col("rate") + 0.5 * pl.col("average")).alias("blend"))
+            .sort("scoring_preset", "player_id")
+        )
+        boards[week] = board.select(
+            "player_id",
+            "scoring_preset",
+            "position",
+            pl.col("blend").alias("projected"),
+        )
+        if week >= 3:
+            saved.extend(
+                board.select(
+                    "player_id",
+                    "scoring_preset",
+                    "position",
+                    pl.lit(week + 1).alias("week"),
+                    pl.col("blend").alias("ours"),
+                    pl.col("average").alias("yardstick"),
+                ).to_dicts(),
+            )
+    return grade_exams(
+        pl.concat(
+            [
+                draft_exams(records["arbitrage"], points=points, weeks=weeks),
+                ros_exams(boards, points=points, weeks=weeks),
+                start_sit_exams(saved, points=points, weeks=weeks),
+            ],
+        ),
+        season=FIXTURE_SEASON,
+        through_week=FIXTURE_THROUGH_WEEK,
+        model_versions={
+            "draft": FIXTURE_MODEL_VERSION,
+            "ros": "intrinsic-ros-v1",
+            "start_sit": WEEKLY_MODEL_VERSION,
+        },
+        build_id=build_id,
+        schema_version=record_schema_version("scorecard_record"),
+    ).records
 
 
 def _skill_tree(

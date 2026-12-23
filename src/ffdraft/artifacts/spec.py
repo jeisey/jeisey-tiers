@@ -283,6 +283,21 @@ ARTIFACT_SPECS: Mapping[str, ArtifactSpec] = {
             "(ADR-116)."
         ),
     ),
+    "scorecard": ArtifactSpec(
+        artifact="scorecard",
+        schema_name="scorecard_record",
+        json_filename="scorecard.json",
+        # No CSV (ADR-118): 45 rows a season-week, each with its own series, already printed as
+        # a table by the one tab that reads them.
+        csv_filename=None,
+        key_fields=("build_id", "scoring_preset", "model", "position"),
+        sort_fields=("scoring_preset", "model", "position"),
+        description=(
+            "How often each served model's ranking turned out right, beside the simple rule on "
+            "the same pairs, per scoring preset and position. Observed accuracy; no model reads "
+            "it (ADR-118)."
+        ),
+    ),
     "player_skill_tree": ArtifactSpec(
         artifact="player_skill_tree",
         schema_name="player_skill_metric",
