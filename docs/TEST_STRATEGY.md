@@ -211,6 +211,10 @@ Playwright fixture build tests:
 11. test mobile viewport;
 12. test Pages base path.
 
+**Pin the clock in any spec that depends on kickoff** (`page.clock.setFixedTime`). The fixture's games
+kick off on 2026-11-08; two My Leagues specs ran on the real clock, and failed from that day on because
+every player was locked. Both are pinned before kickoff since 2026-12-23.
+
 ## 3. Data-quality tests
 
 Critical checks should have direct tests demonstrating they block deploy:

@@ -8771,3 +8771,76 @@ search; the false all-kicked-off notice now also requires no pending or unmodell
   re-scopes; nine deep tight ends have no ESPN id on any nflverse bridge; two provider addresses
   404 (Jack Strand, Kevin Foelsch) and draw the monogram.
 
+## ADR-118 — The Scorecard: how often each model's ranking turned out right, beside the simple rule it has to beat
+
+**Status:** accepted, 2026-12-23. PRD CR-038. Contract: DATA_CONTRACTS §31. Screen: UX_SPEC §6A.24.
+
+### Context
+
+The owner asked how accurate the draft, rest-of-season and Start/Sit models have been this season,
+and for a tab that keeps answering it daily in plain words. The model cards state sealed-season
+metrics (pinball loss, Spearman, calibration): right for promotion, and unreadable for a manager.
+
+### Decision
+
+**One measure for all three: the right call** (`right_calls_v1`). Take two players at the same
+position; a right call is the higher-ranked one scoring more. It needs no unit, works for a rank, a
+projection and an ADP alike, and has a fixed floor anyone knows: a coin flip is 50%. Pairs that
+scored the same are dropped; a level ranking is half right.
+
+**Always beside a simple rule, on the same pairs.** 67% means nothing alone. Each model is shown with
+what a manager could do without it:
+
+| model | the ranking | graded on | simple rule |
+|---|---|---|---|
+| draft | the published 12-team fair rank | points from week 1 through each finished week | ADP at the draft cutoff |
+| rest of season | the board made after each finished week | points in every finished week since | points through that week |
+| Start/Sit | the last projection saved before each kickoff | that game | points per game so far (the weekly model's own B0) |
+
+**The simple rule picks the players**: its top 24 QB, 48 RB, 60 WR and 24 TE, the decision pool the
+weekly model was judged on. No model chooses its own exam. A player who did not play scored zero for
+the two season-long rankings, and is not graded for Start/Sit, which projects a game he plays in.
+
+**A verdict needs evidence.** The players are re-drawn 1,000 times (seeded, within position); a model
+is `ahead` or `behind` only when the 95% interval of the gap is on one side of zero, and never on
+fewer than 100 pairs. Otherwise the page says "too close to call".
+
+**Past rest-of-season boards are rebuilt**, because the store does not keep them: the frozen
+`intrinsic-ros-v1` artifact is replayed at each finished week from data that existed at that cutoff,
+ranked by median points remaining. The newest rebuild must order at least 95% of the graded pairs as
+the published board does, or that model is withheld (`scorecard.rebuilt_board_differs`); on
+2026-12-23 it ordered 99.1%.
+
+**A standalone artifact.** `build-scorecard` runs daily after both boards and before packaging,
+on `mode` rather than `snapshot_week`, under its own build id. It belongs to neither bundle, because
+after week 17 the in-season bundle is not built (ADR-079) and that is when the final grades arrive;
+draft mode shows the tab whenever a Scorecard is published. Any failure is a warning that withholds
+the file and removes an earlier one, and costs no board.
+
+**It grades and nothing else.** No model, rank, tier, pick, story or promotion reads it; import-graph
+tests hold that. It is not a promotion metric: each model keeps the one its card declares.
+
+**The shadow is not graded.** `weekly_promotion_v2` allows `weekly-startsit-v2` two looks at 2026
+outcomes. A daily score of it would be a look a day, so the build never reads the `v2` half of a
+retained row, and a test fails if it does.
+
+### Evidence
+
+First real build, 2026 weeks 1–15, PPR, right calls (ours / simple rule / 95% interval of the gap):
+
+* **Rest of season** 71.1% / 67.5% / +1.4 to +5.8 → ahead (48,087 pairs, weeks 1–14).
+* **Start/Sit** 67.6% / 64.9% / +1.4 to +4.0 → ahead (41,133 pairs, weeks 4–15; nothing was retained
+  before week 4).
+* **Draft** 65.3% / 67.7% / −6.8 to +1.5 → too close to call (3,448 pairs). Our draft board has
+  trailed ADP after every week so far in every scoring preset. One season is one draft, so this does
+  not show ADP is better, and it is not evidence the model is. The page says so in its first line.
+
+The numbers were computed twice, by the build and by a separate script, with equal pair counts.
+
+### Consequences
+
+* A losing model is shown losing. The tab has no switch to hide it.
+* Start/Sit's grade is on players who appeared. It does not measure predicting who will be active.
+* The daily build gains about a minute (one replay of the frozen model per finished week).
+* First visit +0.4 kB; opening the tab 11.8 kB of a new 15 kB budget; nothing raised. The Win My
+  Matchup cold-visit headroom is now 2.3 kB.

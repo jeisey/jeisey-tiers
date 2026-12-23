@@ -973,8 +973,9 @@ capture ──▶ build ──▶ deploy
    │          │
    │          ├─ build-current      the draft board (always)
    │          ├─ build-arbitrage    the draft market comparison (always; at the anchor, ADR-094)
-   │          └─ build-ros          the in-season bundle (a snapshot week exists), including
-   │                                  the weekly start/sit layer (ADR-096, section 16.7)
+   │          ├─ build-ros          the in-season bundle (a snapshot week exists), including
+   │          │                       the weekly start/sit layer (ADR-096, section 16.7)
+   │          └─ build-scorecard    how the models are doing (in_season, ADR-118, section 16.16)
    │
    ├─ capture-status     the full Sleeper player map, at most once a day
    └─ capture-behavior   the two trending endpoints (in_season only)
@@ -1037,6 +1038,8 @@ Unchanged from ADR-038's discipline, extended to the behaviour feed:
 | one Insights family's detector raises | warning `insights.family_failed`; that family is `unavailable` with the error, every other family publishes |
 | the Insights builder raises | warning `ros.insights_failed`; `insights.json` is withheld; every board is unchanged |
 | a game-day refresh (no new completed week) | Insights is rebuilt from the same completed weeks with the refreshed designations, game states and ESPN readings: a this-week story whose player is now ruled out or whose game kicked off is withdrawn, never re-dated; the edition (`{season}w{through_week}`) is unchanged |
+| no week has finished, or the Scorecard build raises | warning `scorecard.no_finished_week` / `scorecard.failed`; no `scorecard.json` (an earlier one is removed), the tab says there are no grades yet, the run summary's *Scorecard* line says `not published`, and every board is unchanged (ADR-118) |
+| the newest rest-of-season board cannot be rebuilt as published (under 95% of graded pairs in the same order) | warning `scorecard.rebuilt_board_differs`; the rest-of-season model is left off the Scorecard and the other two are graded |
 | a game kicks off before the next build | its projections stay published as `kicked_off`; the page locks them out of a new decision |
 | week N's upstream data is incomplete | the board is built at the last complete week, with a warning naming the blocking week |
 | no complete week at all | **critical**; nothing in-season is published |
@@ -1465,6 +1468,23 @@ state — expect most to be `not_in_feed`; a sudden rise of `no_sleeper_id` mean
 broke. Every capture so far is truncated at 100 rows: that is the source's ceiling, not a fault.
 Re-run `scripts/probe_sleeper_trending_coverage.py` before changing the request.
 
+### 16.16 The Scorecard (ADR-118)
+
+Nothing to run by hand: every in-season `daily-refresh` regrades all three models over the finished
+weeks. The numbers move when a week finishes, and after nflverse corrects a box score.
+
+```bash
+# Locally, after build-current, build-arbitrage and build-ros. About a minute.
+uv run ffdraft build-scorecard --season 2026 --store market-data --no-write   # check only
+uv run ffdraft build-scorecard --season 2026 --store market-data
+```
+
+* It runs on `mode == in_season`, not on a snapshot week, so the refreshes after week 17 publish the
+  season's final grades beside the draft bundle. The draft tab row then shows *Scorecard* too.
+* Start/Sit starts at the first week the store retained a projection for (week 4 in 2026).
+* **Do not use a grade to change a model.** It is this season's outcomes, which are held out. In
+  particular never extend it to the shadow `v2`: that is a look outside section 16.9's two.
+
 ## 17. Serving the site under load (ADR-098)
 
 ### 17.1 How GitHub Pages serves this site — verified 2026-09-30
@@ -1559,6 +1579,7 @@ revalidates at once), bytes counted at the server:
 | a cold first visit that opens Win My Matchup — everything · data | ≤ 450 kB · ≤ 150 kB |
 | showing the ESPN trend on an open card (ADR-112) adds | ≤ 15 kB |
 | then hiding and showing it, or reopening the card and showing it again | 0 B |
+| opening the Scorecard from the default view (ADR-118) adds — its one slice is the only data | ≤ 15 kB |
 
 and that a redeploy which renames a player is shown at once to a reader holding the old files.
 

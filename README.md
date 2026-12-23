@@ -25,6 +25,7 @@ controls lets you open either mode at any time; the draft board stays reachable 
 |---|---|
 | **Tiers** | The intrinsic Tier board and table: fair rank, positional rank, simulated value over replacement (VORP) with its P10–P90 range, and contiguous tiers labelled `S`, `A`, `B`, … The board shows the draft-relevant top by default and opens the rest on request. |
 | **Arbitrage** | The Draft Rail and table: each player's fair rank against his ADP, drawn as the signed gap in picks. A market selector switches between the published ADP sources (Fantasy Football Calculator "FFC Recent" and MyFantasyLeague "MFL Cumulative") and, when both are present, a cross-market spread view. |
+| **Scorecard** | Shown once a week has been graded; see below. |
 | **Data** | Build time, model versions, source status, methodology, limitations and attribution. |
 
 ### In-season mode
@@ -38,6 +39,7 @@ controls lets you open either mode at any time; the draft board stays reachable 
 | **Trade** | Offer one to three players, choose what you want back (rest-of-season value, highest ceiling or highest floor) and how many players (1–3), and browse incoming packages whose expected rest-of-season value falls within a band around what you offer. Packages can be swapped, extended and kept. |
 | **Opportunity** (`Opp` on narrow screens) | Rest-of-season value beside what managers are doing on the waiver wire: Sleeper add/drop counts, net adds, add momentum, role direction, and ESPN's rostered % and started % with 1- and 7-day roster changes. Seven separate orderings, single-signal filters and an ESPN roster ceiling ("Role rising + rostered below 50% on ESPN"); no blended score. |
 | **POTW** | Pick of the Week: one waiver target per position. Add volume decides who is eligible; rest-of-season value decides who is picked. Each card prints the threshold the player cleared. |
+| **Scorecard** (`Scores` below 1024px) | How often each model's ranking has turned out right this season, updated daily: take two players at the same position, and a right call is the higher-ranked one scoring more. The draft board, the rest-of-season boards and Start/Sit are each shown beside the simple rule you could use without them (ADP, points so far, season average), overall, week by week and by position, and called ahead or behind only when the difference is clear of chance. |
 | **Data** | As above, plus the in-season methods. |
 
 **Player cards** open from any board row or chart mark. They carry the player's model numbers,

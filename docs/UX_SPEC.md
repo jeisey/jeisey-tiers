@@ -805,7 +805,7 @@ in a polite live region. Below 768px the packages' readout grid is three columns
 difference under its number (never cut off), and Keep/Swap span the panel at 40px. Checked at
 1440, 820, 390 and 320px (`web/tests/e2e/trade.spec.ts`, `capture-trade.mjs`).
 
-**The tab row** has seven in-season tabs (ADR-106 added *My Leagues*). It scrolls sideways
+**The tab row** has nine in-season tabs (ADR-118 added *Scorecard*). It scrolls sideways
 rather than shrinking text or targets (every tab stays 44px tall):
 
 * the active tab is scrolled into view whenever it changes, and again when the row starts or
@@ -814,8 +814,9 @@ rather than shrinking text or targets (every tab stays 44px tall):
 * a solid `‹` / `›` marker at either edge says there is more row, and the overflowing row
   keeps 2px of end padding so the last tab scrolls fully into view.
 
-Below 1024px *My Leagues* prints as *Leagues*, and below 560px *Opportunity* prints as *Opp*.
-Their accessible names stay the full ones. All seven tabs fit without scrolling from 600px.
+Below 1024px *My Leagues* prints as *Leagues*, *Opportunity* as *Opp* and *Scorecard* as *Scores*.
+Their accessible names stay the full ones. All nine tabs fit without scrolling from
+600px: the labels sit closer together below 700px, and from 768 to 899px where the row count shares the line.
 Reduced motion makes the scroll instant.
 
 ### 6A.13 Free agents and signings the roster file has not caught up with (ADR-102)
@@ -1561,6 +1562,43 @@ decides only what a filter shows and one thing at the reader's clock (below).
 * **Accessibility.** Every control by keyboard with a visible focus; the share dialog traps and
   restores focus; reduced motion removes scrolling animation; 44px targets on phones; zero axe
   violations at WCAG 2.2 AA.
+
+### 6A.24 Scorecard (ADR-118)
+
+**The question it answers.** Do our rankings beat what a manager would do without them? Tab
+*Scorecard* (`?view=scorecard`), before *Data*: always in season, and in draft mode whenever the build
+published grades, so the season's final ones stay up. It follows **Scoring** and **Position**; Teams
+changes nothing and the page says so.
+
+Top to bottom:
+
+* **Head.** The title, then *Through week N · scoring · Updated date*.
+* **The measure in two sentences**, before any number: "Take any two players at the same position. How
+  often did the one we ranked higher score more? That is a **right call**, and a coin flip gets 50%."
+* **One summary line**, written from the verdicts alone, naming every model, the losing ones included.
+* **The dumbbell** — one row per model on one shared axis that starts at the 50% coin flip (lower only
+  if something did worse). Ours is a filled accent circle labelled above the line; the simple rule a
+  hollow white diamond labelled below it. The verdict is in words with a shape: ▲ Ahead, ▼ Behind,
+  = Too close to call, and "2.7 more right calls per 100".
+* **Week by week** — three small panels on one pair of axes, ours solid and the simple rule dashed.
+  Each panel is a slider over its graded weeks (pointer, touch or arrow keys) and its line of text
+  always states both numbers, starting on the latest week.
+* **Every position** — the table, the definitive equivalent: both rates, the difference, its likely
+  range, the verdict and the pairs graded, grouped by model. The week-by-week numbers are in a
+  disclosure below it.
+
+Rules:
+
+* **No KPI tiles, no letter grade, no single "accuracy" number.** A rate is never printed without the
+  simple rule's beside it.
+* **Text is ink; only the marks are coloured**, and shape and dash carry the difference. The simple
+  rule wears `--ink` because this theme's muted greys are too close to the accent to tell apart.
+* **States.** Nothing graded yet or withheld; an incompatible version; one unreadable row refuses the
+  whole card (a scorecard missing its worst model would mislead); a model with no grade at a position
+  keeps its row and says "Not graded here yet."
+* The method is on the Data tab under *Reading the boards* → *Scorecard* (ADR-115), not on the page.
+* **Phone.** Rows stack name, plot, verdict; the simple rule's label shortens; panels stack; tables
+  scroll inside their own box. Nothing scrolls the page sideways at 320px.
 
 ## 7. Tables
 

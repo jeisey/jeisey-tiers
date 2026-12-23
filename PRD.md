@@ -287,6 +287,16 @@ These hold for every feature, current or future.
     observation of the same game, at most 48 hours old, with provenance); a slate with no lines is
     reported in the refresh summary. Win My Matchup separates data gaps from the reader's decisions
     and explains an outage once, with the build's freshness, instead of asking for decisions.
+- **CR-038 Scorecard** (ADR-118, 2026-12-23, UX_SPEC §6A.24, DATA_CONTRACTS §31): a tab, rebuilt by
+  every daily refresh, that says in plain words how often each model's ranking turned out right this
+  season — the draft board against season points to date, each week's rest-of-season board against
+  everything since, Start/Sit against each week's points.
+  * **One measure**, the right call: of two players at a position, the one ranked higher scored more.
+    A coin flip is 50%.
+  * **Always beside the simple rule** a manager would otherwise use (ADP, points so far, season
+    average), on the same pairs, with a verdict only when the difference is clear of chance.
+  * Shown whether a model is winning or losing. It feeds no model, value, rank or promotion, and
+    never scores the shadow start/sit challenger.
 
 ## A4. Current non-goals
 

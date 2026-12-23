@@ -2034,3 +2034,46 @@ Two families from the one artifact, each partitioned by scoring preset:
   `qualification`, `also_qualifies`. Fetched only when a reader expands a story's evidence.
 
 No other view and no card shard carries either.
+
+## 31. Scorecard — 2026-12-23 (ADR-118)
+
+### 31.1 `scorecard_record` 1.0 — `scorecard.json`
+
+One record per scoring preset, model (`draft`, `ros`, `start_sit`) and position (`ALL`, `QB`, `RB`,
+`WR`, `TE`) under `right_calls_v1`. Sorted by `scoring_preset`, `model`, `position`. It names no
+player. **No CSV.** Observed accuracy of rankings already published; no model reads it.
+
+* `season`, `through_week` — the last finished week graded; every week from 1 to it is over.
+* `yardstick` — the simple rule: `adp` (draft), `season_points` (ros), `season_average` (start_sit).
+* `pool_size` — players graded per week: the simple rule's top 24 QB, 48 RB, 60 WR, 24 TE; `ALL` is
+  the sum over the positions graded. A bound, since fewer can qualify.
+* `calls` — pairs graded, ties in the outcome excluded. For `ros` and `start_sit` the sum of `weeks`;
+  for `draft`, one ranking, the last week's season-to-date count.
+* `right_calls`, `yardstick_right_calls` — pairs each had the right way round; a level pair is half.
+* `right_rate`, `yardstick_rate`, `gap` — those counts over `calls`, to 0.0001.
+* `gap_low`, `gap_high` — the 95% interval of `gap` over 1,000 seeded re-draws of the players.
+* `verdict` — `ahead` when `gap_low > 0`, `behind` when `gap_high < 0`, else `too_close`; always
+  `too_close` under 100 calls.
+* `weeks` — per graded week, the counts and rates. `draft`: season to date after that week. `ros`: the
+  board made after that week, on everything since. `start_sit`: that week's games.
+
+A record exists only where at least one pair was decided. A model with no graded week has none.
+
+### 31.2 A standalone artifact
+
+It carries its own build id (`2026w15-scorecard-<stamp>`) and belongs to neither the draft nor the
+in-season bundle: `validate-artifacts` accepts it beside either, and it is published after week 17
+with the draft bundle alone. Absent means "no grades yet" to the page.
+
+### 31.3 Validation
+
+`scorecard.arithmetic` (critical): rates, gap and verdict follow from the counts; totals follow from
+`weeks`; `ALL` is the sum of the positions; pool, simple rule and week order are the declared ones; no
+week exceeds its pool's pairs. `scorecard.disagrees_with_sources` (critical): the draft grade is
+re-derived from the published `arbitrage.json` and `season_actuals.json` when both cover the same week.
+The checks restate the rule's constants and do not import the grader.
+
+### 31.4 Serving
+
+`scorecard/<scoring>` — every field except `schema_version`, about 5 kB gzip at season's end. Fetched
+by the Scorecard tab only.

@@ -2808,3 +2808,44 @@ artifacts (runs `40690404597`, Oct 28; `42217730020`, Nov 6) before any change. 
       *Start/Sit lines* table and `ros_build_metadata.player_headshots`.
 - [ ] **Open, not part of this gate:** preseason arbitrage-only portraits (3 players); nine TEs with
       no ESPN id on any nflverse bridge; WMM cold-visit headroom is now 2.7 kB.
+
+## Issue #77, a truncated-download retry, and the Scorecard — 2026-12-23 (ADR-118)
+
+- [x] **Issue #77 read against its runbook.** It is `weekly-v2-prospective.yml`'s own announcement of
+      the first look at `weekly-startsit-v2` (2026-11-25): insufficient evidence, which OPERATIONS
+      §16.9 answers with "none". No code or model change. The final look runs by itself once week 17
+      is complete (Wednesday 2027-01-06). Left open for the owner to close.
+- [x] **The 2026-12-01 `daily-refresh` failures are unrelated.** Both runs died in *Build the current
+      board* on an nflverse parquet that answered HTTP 200 with a truncated body ("must end with
+      PAR1"); the ADR-083 retry looked only at the status. Every daily refresh since has succeeded.
+- [x] **Fixed:** a 200 whose body is not a whole parquet file, or a connection dropped mid-body, is
+      retried on the same schedule (`tests/unit/test_nflverse_retry.py` reproduces the 12-01 error).
+- [x] **Accuracy measured** for the draft, rest-of-season and Start/Sit models, weeks 1–15, twice and
+      independently. PPR right calls, ours against the simple rule: rest of season 71.1% to 67.5%
+      (ahead), Start/Sit 67.6% to 64.9% (ahead), draft 65.3% to ADP's 67.7% (behind, too close to call).
+- [x] **Scorecard artifact.** `right_calls_v1`, `ffdraft.scorecard` (pure grader), `build-scorecard`,
+      `scorecard_record` 1.0, independent validator, standalone from both bundles, fixture goldens.
+- [x] **Daily.** A step in `daily-refresh.yml` after both boards, on `mode`; "written means packaged";
+      a *Scorecard* line in the run summary; survives week 17 when the ROS bundle is gone.
+- [x] **Tab.** Dumbbell against the simple rule, week-by-week panels, every-position table, states;
+      method on the Data tab. In draft mode only when the build published grades.
+- [x] **Nine tabs on one row.** The tab row overflowed at 600px and 768px with the ninth tab; the labels
+      sit closer there. Nine tabs at 20 widths checked on real data, none overflows.
+- [x] **Two expired browser specs fixed.** My Leagues' long flow and its smoke test used the real clock
+      and have failed since the fixture's 2026-11-08 kickoffs; both now pin it, as their neighbours do.
+- [x] **Guards.** Nothing that ranks a player can import the Scorecard; the grader imports no market
+      or weekly code; the shadow `v2` is never read.
+- [x] **Checks.** Every Python suite (unit, contract, leakage, data quality, integration, model), ruff,
+      mypy, tsc, eslint, vitest (1,284), Playwright desktop, mobile, a11y and smoke on Chromium (391),
+      size budgets (0 misses), `validate-artifacts --require-serving` on the real build and on the
+      goldens. Firefox and WebKit smoke not run here: those browsers are not installed.
+- [x] **Docs.** ADR-118; PRD CR-038; DATA_CONTRACTS §31; UX_SPEC §6A.24 and the tab row; OPERATIONS
+      §16.3, §16.5, §16.16, §17.3; ARCHITECTURE §14; MODELING §37; README.
+- [ ] **Not verified in production yet:** the first `daily-refresh` after merge. Check the summary's
+      *Scorecard* line reads "through week N".
+- [ ] **Open, owner's decision before 2027-01-06:** `eligible_rows` in `weekly/prospective.py` keys by
+      game while `_join_outcomes` joins by week, so a player traded mid-week is scored twice in the v2
+      looks (27 of 12,591 rows). Not changed: the evaluation protocol is frozen. The Scorecard keeps
+      one row per player and week.
+- [ ] **Watch:** the draft board has trailed ADP every week of 2026 in every preset. One season cannot
+      settle it; the 2027 model review should look at it with the sealed-season evidence.
