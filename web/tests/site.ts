@@ -186,6 +186,8 @@ const FAMILIES: readonly {
     partition: "scoring",
     only: ["scoring_preset", "story_id", "player_id", "evidence", "qualification", "also_qualifies"],
   },
+  // ADR-118: the models' grades, one slice per scoring preset.
+  { name: "scorecard", artifact: "scorecard", partition: "scoring" },
 ];
 
 const CARD_SECTIONS: readonly (readonly [string, "block" | "scoring" | "all"])[] = [
@@ -223,6 +225,7 @@ const FILENAMES: Readonly<Record<string, string>> = {
   espn_ownership_series: "espn_ownership_series.json",
   recent_form: "recent_form.json",
   insights: "insights.json",
+  scorecard: "scorecard.json",
 };
 
 function partitionKey(

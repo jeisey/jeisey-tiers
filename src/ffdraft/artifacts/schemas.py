@@ -93,6 +93,9 @@ RECORD_SCHEMAS: tuple[str, ...] = (
     # Additive and independent: without it the Insights tab says the stories are unavailable
     # and every other surface is unchanged.
     "insight_story",
+    # ADR-118. How often each served model's ranking was right. A bundle of its own: without it
+    # the Scorecard tab says so and nothing else changes.
+    "scorecard_record",
 )
 
 #: Per-record contract versions. The envelope's ``schema_version`` is the *bundle* version
@@ -138,6 +141,7 @@ RECORD_SCHEMA_VERSIONS: Mapping[str, str] = {
     "espn_ownership_series": "1.0",
     "recent_form_record": "1.0",
     "insight_story": "1.0",
+    "scorecard_record": "1.0",
 }
 
 

@@ -1,0 +1,464 @@
+/*
+ * Scorecard (ADR-118). Loaded with the tab's lazy chunk, never on first paint.
+ *
+ * Two marks everywhere: ours is a filled accent circle and a solid line, the simple rule a hollow
+ * white diamond and a dashed line. Shape and dash carry the difference; colour only repeats it.
+ * The rule wears `--ink`, not a muted grey: this theme's greys are blue, and beside the accent
+ * they are too close to tell apart (a colour difference of 10; `--ink` is 21).
+ */
+
+.scorecard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
+.scorecard .section-head {
+  margin-bottom: 0;
+}
+
+.sc-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-2);
+  margin: 0;
+  font: 500 0.68rem/1.6 var(--font-mono);
+  color: var(--ink-muted);
+}
+
+.sc-meta > span + span::before {
+  content: "·";
+  margin-right: var(--space-2);
+  color: var(--ink-faint);
+}
+
+.sc-define,
+.sc-summary,
+.sc-note {
+  margin: 0;
+  max-width: 78ch;
+}
+
+.sc-define {
+  font-size: 0.86rem;
+  color: var(--ink-muted);
+}
+
+.sc-define strong {
+  color: var(--ink-strong);
+}
+
+.sc-summary {
+  font-size: 0.95rem;
+  color: var(--ink-strong);
+}
+
+.sc-note {
+  font-size: 0.75rem;
+  color: var(--ink-muted);
+}
+
+.sc-heading {
+  margin-top: var(--space-3);
+  font-size: 0.78rem;
+  letter-spacing: 0.06em;
+  color: var(--ink-accent);
+}
+
+/* ---------------------------------------------------------------------- marks */
+
+.sc-mark {
+  position: relative;
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  background: var(--panel);
+}
+
+.sc-mark[data-kind="ours"] {
+  border-color: var(--accent);
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.sc-mark[data-kind="rule"] {
+  width: 11px;
+  height: 11px;
+  transform: rotate(45deg);
+}
+
+.sc-legend {
+  margin-top: 0;
+}
+
+/* ------------------------------------------------------------------- dumbbells */
+
+.sc-rows {
+  border: var(--hairline) solid var(--line-strong);
+  background: var(--panel);
+}
+
+.sc-axis,
+.sc-row {
+  display: grid;
+  grid-template-columns: 13rem minmax(0, 1fr) 15rem;
+  gap: var(--space-5);
+  padding: 0 var(--space-5) 0 var(--space-4);
+}
+
+.sc-axis {
+  height: 28px;
+  border-bottom: var(--hairline) solid var(--line);
+}
+
+.sc-axis .sc-plot {
+  grid-column: 2;
+}
+
+.sc-row + .sc-row {
+  border-top: var(--hairline) solid var(--line-faint);
+}
+
+.sc-plot {
+  position: relative;
+  /* Half a mark either side, so a value on the axis's end is drawn whole. */
+  margin: 0 14px;
+}
+
+.sc-tick {
+  position: absolute;
+  top: 8px;
+  transform: translateX(-50%);
+  font: 500 0.66rem/1 var(--font-mono);
+  color: var(--ink-faint);
+}
+
+.sc-tick[data-coin] {
+  color: var(--ink-strong);
+}
+
+.sc-name,
+.sc-verdict {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: var(--space-3) 0;
+  font-size: 0.76rem;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+.sc-name strong,
+.sc-verdict strong {
+  font-size: 0.86rem;
+  color: var(--ink-strong);
+}
+
+.sc-verdict[data-verdict="ahead"] .sc-verdict-mark,
+.sc-verdict-cell[data-verdict="ahead"] .sc-verdict-mark {
+  color: var(--good);
+}
+
+.sc-verdict[data-verdict="behind"] .sc-verdict-mark,
+.sc-verdict-cell[data-verdict="behind"] .sc-verdict-mark {
+  color: var(--warn);
+}
+
+.sc-verdict-mark {
+  display: inline-block;
+  width: 1.35em;
+  font-size: 0.85em;
+  color: var(--ink-faint);
+}
+
+.sc-none {
+  grid-column: 2 / -1;
+  align-self: center;
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--ink-muted);
+}
+
+.sc-dumbbell {
+  height: 84px;
+}
+
+.sc-grid {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--line-faint);
+}
+
+.sc-grid[data-coin] {
+  background: var(--line-strong);
+}
+
+.sc-link {
+  position: absolute;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--ink-faint);
+}
+
+.sc-dumbbell .sc-mark {
+  position: absolute;
+  top: 50%;
+  margin: -6px 0 0 -6px;
+  box-shadow: 0 0 0 2px var(--panel);
+}
+
+.sc-label {
+  position: absolute;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink-muted);
+}
+
+.sc-label b {
+  font: 600 0.82rem/1.2 var(--font-mono);
+  color: var(--ink-strong);
+}
+
+.sc-label[data-kind="ours"] {
+  top: 11px;
+}
+
+.sc-label[data-kind="rule"] {
+  bottom: 11px;
+}
+
+.sc-label[data-side="start"] {
+  margin-left: -6px;
+}
+
+.sc-label[data-side="end"] {
+  margin-right: -6px;
+}
+
+.sc-short {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- week by week */
+
+.sc-panels {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+
+.sc-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-3);
+  border: var(--hairline) solid var(--line-strong);
+  background: var(--panel);
+}
+
+.sc-panel figcaption {
+  display: grid;
+  align-content: start;
+  gap: 2px;
+  font-size: 0.74rem;
+  line-height: 1.35;
+  color: var(--ink-muted);
+}
+
+.sc-panel figcaption strong {
+  font-size: 0.82rem;
+  color: var(--ink-strong);
+}
+
+.sc-readout {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px var(--space-3);
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--ink-muted);
+}
+
+.sc-readout > span:first-child {
+  min-width: 3.6rem;
+  color: var(--ink-strong);
+}
+
+.sc-readout b {
+  font: 600 0.76rem/1 var(--font-mono);
+  color: var(--ink-strong);
+}
+
+.sc-key {
+  display: inline-block;
+  width: 14px;
+  margin-right: 5px;
+  border-top: 2px solid var(--accent);
+  vertical-align: middle;
+}
+
+.sc-key[data-kind="rule"] {
+  border-top: 2px dashed var(--ink);
+}
+
+.sc-panel-plot {
+  /* A sideways drag reads the chart; an upward one still scrolls the page. */
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+
+.sc-panel-plot svg {
+  display: block;
+  max-width: 100%;
+}
+
+.sc-panel-plot:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sc-gridline {
+  stroke: var(--line-faint);
+}
+
+[data-coin] > .sc-gridline {
+  stroke: var(--line-strong);
+}
+
+.sc-axis-text {
+  fill: var(--ink-faint);
+  font: 500 10px/1 var(--font-mono);
+}
+
+.sc-crosshair {
+  stroke: var(--line-strong);
+}
+
+.sc-line {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sc-line[data-kind="rule"] {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 4 3;
+}
+
+.sc-point {
+  fill: var(--accent);
+  stroke: var(--panel);
+  stroke-width: 2;
+}
+
+.sc-point[data-kind="rule"] {
+  fill: var(--panel);
+  stroke: var(--ink);
+}
+
+/* ---------------------------------------------------------------------- tables */
+
+.sc-table tbody th {
+  padding: 8px var(--space-3);
+  border-bottom: var(--hairline) solid var(--line-faint);
+  background: var(--panel);
+  color: var(--ink-strong);
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sc-table tbody + tbody {
+  border-top: var(--hairline) solid var(--line-strong);
+}
+
+.sc-table thead th.num {
+  text-align: right;
+}
+
+.sc-table .sc-group th {
+  background: var(--tile);
+}
+
+.sc-table .sc-group span {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: var(--ink-muted);
+}
+
+.sc-table tr[data-selected="true"] > th[scope="row"] {
+  background: var(--surface-selected);
+}
+
+.sc-verdict-cell {
+  white-space: nowrap;
+}
+
+.sc-weeks {
+  margin: 0;
+}
+
+/* --------------------------------------------------------------------- narrow */
+
+@media (max-width: 1023px) {
+  .sc-axis,
+  .sc-row {
+    grid-template-columns: 10rem minmax(0, 1fr) 11rem;
+    gap: var(--space-3);
+    padding: 0 var(--space-3);
+  }
+}
+
+@media (max-width: 767px) {
+  .sc-axis,
+  .sc-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  .sc-axis .sc-plot {
+    grid-column: 1;
+  }
+
+  .sc-name {
+    padding-bottom: var(--space-1);
+  }
+
+  .sc-long {
+    display: none;
+  }
+
+  .sc-short {
+    display: inline;
+  }
+
+  .sc-verdict {
+    flex-flow: row wrap;
+    justify-content: flex-start;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+    padding-top: 0;
+  }
+
+  .sc-none {
+    grid-column: 1;
+    padding: var(--space-2) 0 var(--space-3);
+  }
+
+  .sc-dumbbell {
+    height: 76px;
+  }
+
+  .sc-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

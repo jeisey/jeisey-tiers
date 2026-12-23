@@ -185,6 +185,9 @@ sources:
         # urllib3 sleeps backoff_factor * 2 ** (n - 1): 0s, 2s, 4s, 8s.
         backoff_factor: 1.0
         retry_statuses: [429, 500, 502, 503, 504]
+        # A 200 whose body is not a whole parquet file, or a connection dropped mid-body, is
+        # asked for again on the same schedule. Both 2026-12-01 refreshes were lost to one.
+        retry_incomplete_body: true
         # 404 is a fact, not a blip: nflverse publishes per-season files, so a season that
         # has not been released yet answers 404 legitimately, and a file that used to exist
         # answering 404 is a source-contract change worth failing on immediately.

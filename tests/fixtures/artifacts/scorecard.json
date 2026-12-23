@@ -1,0 +1,1042 @@
+{
+  "schema_version": "1.0",
+  "artifact": "scorecard",
+  "record_schema": "scorecard_record",
+  "build_id": "fixture-20260818T120000Z",
+  "generated_at_utc": "2026-08-18T12:00:00Z",
+  "record_count": 14,
+  "records": [
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "draft",
+      "position": "ALL",
+      "rule_version": "right_calls_v1",
+      "model_version": "fixture-stub-0",
+      "yardstick": "adp",
+      "pool_size": 156,
+      "calls": 20,
+      "right_calls": 13.0,
+      "yardstick_right_calls": 13.0,
+      "right_rate": 0.65,
+      "yardstick_rate": 0.65,
+      "gap": 0.0,
+      "gap_low": -0.2504,
+      "gap_high": 0.2,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 1,
+          "calls": 11,
+          "right_calls": 7.0,
+          "yardstick_right_calls": 6.0,
+          "right_rate": 0.6364,
+          "yardstick_rate": 0.5455
+        },
+        {
+          "week": 2,
+          "calls": 11,
+          "right_calls": 7.0,
+          "yardstick_right_calls": 6.0,
+          "right_rate": 0.6364,
+          "yardstick_rate": 0.5455
+        },
+        {
+          "week": 3,
+          "calls": 11,
+          "right_calls": 7.0,
+          "yardstick_right_calls": 6.0,
+          "right_rate": 0.6364,
+          "yardstick_rate": 0.5455
+        },
+        {
+          "week": 4,
+          "calls": 11,
+          "right_calls": 7.0,
+          "yardstick_right_calls": 6.0,
+          "right_rate": 0.6364,
+          "yardstick_rate": 0.5455
+        },
+        {
+          "week": 5,
+          "calls": 14,
+          "right_calls": 8.0,
+          "yardstick_right_calls": 8.0,
+          "right_rate": 0.5714,
+          "yardstick_rate": 0.5714
+        },
+        {
+          "week": 6,
+          "calls": 18,
+          "right_calls": 10.0,
+          "yardstick_right_calls": 10.0,
+          "right_rate": 0.5556,
+          "yardstick_rate": 0.5556
+        },
+        {
+          "week": 7,
+          "calls": 20,
+          "right_calls": 12.0,
+          "yardstick_right_calls": 12.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.6
+        },
+        {
+          "week": 8,
+          "calls": 20,
+          "right_calls": 13.0,
+          "yardstick_right_calls": 13.0,
+          "right_rate": 0.65,
+          "yardstick_rate": 0.65
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "draft",
+      "position": "QB",
+      "rule_version": "right_calls_v1",
+      "model_version": "fixture-stub-0",
+      "yardstick": "adp",
+      "pool_size": 24,
+      "calls": 3,
+      "right_calls": 1.0,
+      "yardstick_right_calls": 1.0,
+      "right_rate": 0.3333,
+      "yardstick_rate": 0.3333,
+      "gap": 0.0,
+      "gap_low": 0.0,
+      "gap_high": 0.0,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 1,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 2,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 3,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 4,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 5,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 6,
+          "calls": 3,
+          "right_calls": 1.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.3333,
+          "yardstick_rate": 0.3333
+        },
+        {
+          "week": 7,
+          "calls": 3,
+          "right_calls": 1.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.3333,
+          "yardstick_rate": 0.3333
+        },
+        {
+          "week": 8,
+          "calls": 3,
+          "right_calls": 1.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.3333,
+          "yardstick_rate": 0.3333
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "draft",
+      "position": "RB",
+      "rule_version": "right_calls_v1",
+      "model_version": "fixture-stub-0",
+      "yardstick": "adp",
+      "pool_size": 48,
+      "calls": 6,
+      "right_calls": 5.0,
+      "yardstick_right_calls": 4.0,
+      "right_rate": 0.8333,
+      "yardstick_rate": 0.6667,
+      "gap": 0.1667,
+      "gap_low": 0.0,
+      "gap_high": 1.0,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 1,
+          "calls": 5,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 2.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.4
+        },
+        {
+          "week": 2,
+          "calls": 5,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 2.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.4
+        },
+        {
+          "week": 3,
+          "calls": 5,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 2.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.4
+        },
+        {
+          "week": 4,
+          "calls": 5,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 2.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.4
+        },
+        {
+          "week": 5,
+          "calls": 5,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 2.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.4
+        },
+        {
+          "week": 6,
+          "calls": 6,
+          "right_calls": 4.0,
+          "yardstick_right_calls": 3.0,
+          "right_rate": 0.6667,
+          "yardstick_rate": 0.5
+        },
+        {
+          "week": 7,
+          "calls": 6,
+          "right_calls": 4.0,
+          "yardstick_right_calls": 3.0,
+          "right_rate": 0.6667,
+          "yardstick_rate": 0.5
+        },
+        {
+          "week": 8,
+          "calls": 6,
+          "right_calls": 5.0,
+          "yardstick_right_calls": 4.0,
+          "right_rate": 0.8333,
+          "yardstick_rate": 0.6667
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "draft",
+      "position": "TE",
+      "rule_version": "right_calls_v1",
+      "model_version": "fixture-stub-0",
+      "yardstick": "adp",
+      "pool_size": 24,
+      "calls": 2,
+      "right_calls": 0.0,
+      "yardstick_right_calls": 0.0,
+      "right_rate": 0.0,
+      "yardstick_rate": 0.0,
+      "gap": 0.0,
+      "gap_low": 0.0,
+      "gap_high": 0.0,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 6,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 7,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 8,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.0
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "draft",
+      "position": "WR",
+      "rule_version": "right_calls_v1",
+      "model_version": "fixture-stub-0",
+      "yardstick": "adp",
+      "pool_size": 60,
+      "calls": 9,
+      "right_calls": 7.0,
+      "yardstick_right_calls": 8.0,
+      "right_rate": 0.7778,
+      "yardstick_rate": 0.8889,
+      "gap": -0.1111,
+      "gap_low": -0.6667,
+      "gap_high": 0.0,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 1,
+          "calls": 4,
+          "right_calls": 4.0,
+          "yardstick_right_calls": 4.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 2,
+          "calls": 4,
+          "right_calls": 4.0,
+          "yardstick_right_calls": 4.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 3,
+          "calls": 4,
+          "right_calls": 4.0,
+          "yardstick_right_calls": 4.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 4,
+          "calls": 4,
+          "right_calls": 4.0,
+          "yardstick_right_calls": 4.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 5,
+          "calls": 7,
+          "right_calls": 5.0,
+          "yardstick_right_calls": 6.0,
+          "right_rate": 0.7143,
+          "yardstick_rate": 0.8571
+        },
+        {
+          "week": 6,
+          "calls": 7,
+          "right_calls": 5.0,
+          "yardstick_right_calls": 6.0,
+          "right_rate": 0.7143,
+          "yardstick_rate": 0.8571
+        },
+        {
+          "week": 7,
+          "calls": 9,
+          "right_calls": 7.0,
+          "yardstick_right_calls": 8.0,
+          "right_rate": 0.7778,
+          "yardstick_rate": 0.8889
+        },
+        {
+          "week": 8,
+          "calls": 9,
+          "right_calls": 7.0,
+          "yardstick_right_calls": 8.0,
+          "right_rate": 0.7778,
+          "yardstick_rate": 0.8889
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "ros",
+      "position": "ALL",
+      "rule_version": "right_calls_v1",
+      "model_version": "intrinsic-ros-v1",
+      "yardstick": "season_points",
+      "pool_size": 156,
+      "calls": 151,
+      "right_calls": 100.0,
+      "yardstick_right_calls": 83.0,
+      "right_rate": 0.6623,
+      "yardstick_rate": 0.5497,
+      "gap": 0.1126,
+      "gap_low": -0.183,
+      "gap_high": 0.4119,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 1,
+          "calls": 22,
+          "right_calls": 16.0,
+          "yardstick_right_calls": 13.0,
+          "right_rate": 0.7273,
+          "yardstick_rate": 0.5909
+        },
+        {
+          "week": 2,
+          "calls": 21,
+          "right_calls": 15.0,
+          "yardstick_right_calls": 12.0,
+          "right_rate": 0.7143,
+          "yardstick_rate": 0.5714
+        },
+        {
+          "week": 3,
+          "calls": 22,
+          "right_calls": 15.0,
+          "yardstick_right_calls": 12.0,
+          "right_rate": 0.6818,
+          "yardstick_rate": 0.5455
+        },
+        {
+          "week": 4,
+          "calls": 22,
+          "right_calls": 14.0,
+          "yardstick_right_calls": 11.0,
+          "right_rate": 0.6364,
+          "yardstick_rate": 0.5
+        },
+        {
+          "week": 5,
+          "calls": 24,
+          "right_calls": 14.0,
+          "yardstick_right_calls": 9.5,
+          "right_rate": 0.5833,
+          "yardstick_rate": 0.3958
+        },
+        {
+          "week": 6,
+          "calls": 23,
+          "right_calls": 15.0,
+          "yardstick_right_calls": 14.5,
+          "right_rate": 0.6522,
+          "yardstick_rate": 0.6304
+        },
+        {
+          "week": 7,
+          "calls": 17,
+          "right_calls": 11.0,
+          "yardstick_right_calls": 11.0,
+          "right_rate": 0.6471,
+          "yardstick_rate": 0.6471
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "ros",
+      "position": "QB",
+      "rule_version": "right_calls_v1",
+      "model_version": "intrinsic-ros-v1",
+      "yardstick": "season_points",
+      "pool_size": 24,
+      "calls": 21,
+      "right_calls": 19.0,
+      "yardstick_right_calls": 16.5,
+      "right_rate": 0.9048,
+      "yardstick_rate": 0.7857,
+      "gap": 0.119,
+      "gap_low": 0.0,
+      "gap_high": 0.3571,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 1,
+          "calls": 3,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 2.5,
+          "right_rate": 1.0,
+          "yardstick_rate": 0.8333
+        },
+        {
+          "week": 2,
+          "calls": 3,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 2.5,
+          "right_rate": 1.0,
+          "yardstick_rate": 0.8333
+        },
+        {
+          "week": 3,
+          "calls": 3,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 2.5,
+          "right_rate": 1.0,
+          "yardstick_rate": 0.8333
+        },
+        {
+          "week": 4,
+          "calls": 3,
+          "right_calls": 2.0,
+          "yardstick_right_calls": 1.5,
+          "right_rate": 0.6667,
+          "yardstick_rate": 0.5
+        },
+        {
+          "week": 5,
+          "calls": 3,
+          "right_calls": 2.0,
+          "yardstick_right_calls": 1.5,
+          "right_rate": 0.6667,
+          "yardstick_rate": 0.5
+        },
+        {
+          "week": 6,
+          "calls": 3,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 3.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 7,
+          "calls": 3,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 3.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "ros",
+      "position": "RB",
+      "rule_version": "right_calls_v1",
+      "model_version": "intrinsic-ros-v1",
+      "yardstick": "season_points",
+      "pool_size": 48,
+      "calls": 37,
+      "right_calls": 21.0,
+      "yardstick_right_calls": 12.5,
+      "right_rate": 0.5676,
+      "yardstick_rate": 0.3378,
+      "gap": 0.2297,
+      "gap_low": -0.5833,
+      "gap_high": 1.0,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 1,
+          "calls": 5,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.2
+        },
+        {
+          "week": 2,
+          "calls": 5,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.2
+        },
+        {
+          "week": 3,
+          "calls": 5,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.2
+        },
+        {
+          "week": 4,
+          "calls": 5,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.2
+        },
+        {
+          "week": 5,
+          "calls": 6,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 1.5,
+          "right_rate": 0.5,
+          "yardstick_rate": 0.25
+        },
+        {
+          "week": 6,
+          "calls": 6,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 4.0,
+          "right_rate": 0.5,
+          "yardstick_rate": 0.6667
+        },
+        {
+          "week": 7,
+          "calls": 5,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 3.0,
+          "right_rate": 0.6,
+          "yardstick_rate": 0.6
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "ros",
+      "position": "TE",
+      "rule_version": "right_calls_v1",
+      "model_version": "intrinsic-ros-v1",
+      "yardstick": "season_points",
+      "pool_size": 24,
+      "calls": 12,
+      "right_calls": 0.0,
+      "yardstick_right_calls": 7.0,
+      "right_rate": 0.0,
+      "yardstick_rate": 0.5833,
+      "gap": -0.5833,
+      "gap_low": -0.5833,
+      "gap_high": -0.5833,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 1,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.5
+        },
+        {
+          "week": 2,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.5
+        },
+        {
+          "week": 3,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.5
+        },
+        {
+          "week": 4,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.5
+        },
+        {
+          "week": 5,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.5
+        },
+        {
+          "week": 6,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 2.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 1.0
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "ros",
+      "position": "WR",
+      "rule_version": "right_calls_v1",
+      "model_version": "intrinsic-ros-v1",
+      "yardstick": "season_points",
+      "pool_size": 60,
+      "calls": 81,
+      "right_calls": 60.0,
+      "yardstick_right_calls": 47.0,
+      "right_rate": 0.7407,
+      "yardstick_rate": 0.5802,
+      "gap": 0.1605,
+      "gap_low": -0.2131,
+      "gap_high": 0.5111,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 1,
+          "calls": 12,
+          "right_calls": 10.0,
+          "yardstick_right_calls": 8.5,
+          "right_rate": 0.8333,
+          "yardstick_rate": 0.7083
+        },
+        {
+          "week": 2,
+          "calls": 11,
+          "right_calls": 9.0,
+          "yardstick_right_calls": 7.5,
+          "right_rate": 0.8182,
+          "yardstick_rate": 0.6818
+        },
+        {
+          "week": 3,
+          "calls": 12,
+          "right_calls": 9.0,
+          "yardstick_right_calls": 7.5,
+          "right_rate": 0.75,
+          "yardstick_rate": 0.625
+        },
+        {
+          "week": 4,
+          "calls": 12,
+          "right_calls": 9.0,
+          "yardstick_right_calls": 7.5,
+          "right_rate": 0.75,
+          "yardstick_rate": 0.625
+        },
+        {
+          "week": 5,
+          "calls": 13,
+          "right_calls": 9.0,
+          "yardstick_right_calls": 5.5,
+          "right_rate": 0.6923,
+          "yardstick_rate": 0.4231
+        },
+        {
+          "week": 6,
+          "calls": 12,
+          "right_calls": 9.0,
+          "yardstick_right_calls": 5.5,
+          "right_rate": 0.75,
+          "yardstick_rate": 0.4583
+        },
+        {
+          "week": 7,
+          "calls": 9,
+          "right_calls": 5.0,
+          "yardstick_right_calls": 5.0,
+          "right_rate": 0.5556,
+          "yardstick_rate": 0.5556
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "start_sit",
+      "position": "ALL",
+      "rule_version": "right_calls_v1",
+      "model_version": "weekly-startsit-v1",
+      "yardstick": "season_average",
+      "pool_size": 132,
+      "calls": 32,
+      "right_calls": 20.0,
+      "yardstick_right_calls": 20.0,
+      "right_rate": 0.625,
+      "yardstick_rate": 0.625,
+      "gap": 0.0,
+      "gap_low": -0.3333,
+      "gap_high": 0.25,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 4,
+          "calls": 10,
+          "right_calls": 7.0,
+          "yardstick_right_calls": 10.0,
+          "right_rate": 0.7,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 5,
+          "calls": 8,
+          "right_calls": 6.0,
+          "yardstick_right_calls": 8.0,
+          "right_rate": 0.75,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 6,
+          "calls": 2,
+          "right_calls": 2.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 7,
+          "calls": 6,
+          "right_calls": 3.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.5,
+          "yardstick_rate": 0.1667
+        },
+        {
+          "week": 8,
+          "calls": 6,
+          "right_calls": 2.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 0.3333,
+          "yardstick_rate": 0.1667
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "start_sit",
+      "position": "QB",
+      "rule_version": "right_calls_v1",
+      "model_version": "weekly-startsit-v1",
+      "yardstick": "season_average",
+      "pool_size": 24,
+      "calls": 6,
+      "right_calls": 6.0,
+      "yardstick_right_calls": 6.0,
+      "right_rate": 1.0,
+      "yardstick_rate": 1.0,
+      "gap": 0.0,
+      "gap_low": 0.0,
+      "gap_high": 0.0,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 4,
+          "calls": 2,
+          "right_calls": 2.0,
+          "yardstick_right_calls": 2.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 5,
+          "calls": 2,
+          "right_calls": 2.0,
+          "yardstick_right_calls": 2.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 7,
+          "calls": 1,
+          "right_calls": 1.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 8,
+          "calls": 1,
+          "right_calls": 1.0,
+          "yardstick_right_calls": 1.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "start_sit",
+      "position": "RB",
+      "rule_version": "right_calls_v1",
+      "model_version": "weekly-startsit-v1",
+      "yardstick": "season_average",
+      "pool_size": 48,
+      "calls": 10,
+      "right_calls": 5.0,
+      "yardstick_right_calls": 5.0,
+      "right_rate": 0.5,
+      "yardstick_rate": 0.5,
+      "gap": 0.0,
+      "gap_low": -1.0,
+      "gap_high": 0.5,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 4,
+          "calls": 3,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 3.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 5,
+          "calls": 2,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 2.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 6,
+          "calls": 2,
+          "right_calls": 2.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 7,
+          "calls": 2,
+          "right_calls": 2.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 8,
+          "calls": 1,
+          "right_calls": 1.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 0.0
+        }
+      ]
+    },
+    {
+      "schema_version": "1.0",
+      "build_id": "fixture-20260818T120000Z",
+      "season": 2026,
+      "through_week": 8,
+      "scoring_preset": "PPR",
+      "model": "start_sit",
+      "position": "WR",
+      "rule_version": "right_calls_v1",
+      "model_version": "weekly-startsit-v1",
+      "yardstick": "season_average",
+      "pool_size": 60,
+      "calls": 16,
+      "right_calls": 9.0,
+      "yardstick_right_calls": 9.0,
+      "right_rate": 0.5625,
+      "yardstick_rate": 0.5625,
+      "gap": 0.0,
+      "gap_low": 0.0,
+      "gap_high": 0.0,
+      "verdict": "too_close",
+      "weeks": [
+        {
+          "week": 4,
+          "calls": 5,
+          "right_calls": 5.0,
+          "yardstick_right_calls": 5.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 5,
+          "calls": 4,
+          "right_calls": 4.0,
+          "yardstick_right_calls": 4.0,
+          "right_rate": 1.0,
+          "yardstick_rate": 1.0
+        },
+        {
+          "week": 7,
+          "calls": 3,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.0
+        },
+        {
+          "week": 8,
+          "calls": 4,
+          "right_calls": 0.0,
+          "yardstick_right_calls": 0.0,
+          "right_rate": 0.0,
+          "yardstick_rate": 0.0
+        }
+      ]
+    }
+  ]
+}

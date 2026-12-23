@@ -322,3 +322,42 @@ def test_the_validator_does_not_import_the_story_builder(graph):
 
 def test_the_in_season_build_does_reach_insights(graph):
     assert any(_is_insights(name) for name in _reachable("ffdraft.pipeline.ros", graph))
+
+
+# --------------------------------------------------------------------------------------
+# The Scorecard grades the models and is read by none of them (ADR-118)
+# --------------------------------------------------------------------------------------
+
+SCORECARD_MODULES = ("ffdraft.scorecard", "ffdraft.pipeline.scorecard")
+
+
+def _is_scorecard(name: str) -> bool:
+    return any(name == module or name.startswith(f"{module}.") for module in SCORECARD_MODULES)
+
+
+@pytest.mark.parametrize("package", (*VALUE_PACKAGES, "ffdraft.insights", "ffdraft.pipeline.ros"))
+def test_nothing_that_ranks_a_player_can_reach_the_scorecard(package, graph):
+    """A grade that fed back into a model would be tuning on the season being graded."""
+    offenders = [
+        f"{module} -> {reached}"
+        for module in _modules_under(package, graph)
+        for reached in sorted(_reachable(module, graph))
+        if _is_scorecard(reached)
+    ]
+    assert not offenders, f"the Scorecard may not reach a model or a board: {offenders}"
+
+
+def test_the_grader_imports_no_market_code(graph):
+    """It reads ADP as a published record, so the grader itself stays off the market side."""
+    offenders = sorted(
+        name
+        for module in _modules_under("ffdraft.scorecard", graph)
+        for name in _reachable(module, graph)
+        if _is_market(name)
+    )
+    assert not offenders, offenders
+
+
+def test_the_scorecard_validator_does_not_import_the_grader(graph):
+    reached = _reachable("ffdraft.artifacts.scorecard_checks", graph)
+    assert not any(_is_scorecard(name) for name in reached), sorted(reached)

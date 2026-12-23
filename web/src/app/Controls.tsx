@@ -77,11 +77,21 @@ const IN_SEASON_TABS: readonly TabSpec[] = [
   // ADR-116: "Opp" below 1024px, like "Leagues", so eight tabs still fit a tablet's row.
   { id: "opportunity", label: "Opportunity", short: "Opp", shortOnTablet: true },
   { id: "potw", label: "POTW" },
+  // ADR-118: beside Data, because both are about the boards rather than about a decision.
+  { id: "scorecard", label: "Scorecard", short: "Scores", shortOnTablet: true },
   { id: "data", label: "Data" },
 ];
 
-export function tabsForMode(mode: "draft" | "in_season"): readonly TabSpec[] {
-  return mode === "in_season" ? IN_SEASON_TABS : DRAFT_TABS;
+/**
+ * The tabs a mode shows. Draft mode has a Scorecard only when the build published one: before
+ * kickoff nothing has been graded, and after the season its final grades are still worth a tab
+ * (the in-season boards are gone by then, ADR-079).
+ */
+export function tabsForMode(mode: "draft" | "in_season", graded = false): readonly TabSpec[] {
+  if (mode === "in_season") return IN_SEASON_TABS;
+  return graded
+    ? DRAFT_TABS.flatMap((tab) => (tab.id === "data" ? [...IN_SEASON_TABS.filter(({ id }) => id === "scorecard"), tab] : [tab]))
+    : DRAFT_TABS;
 }
 
 /**
@@ -120,12 +130,15 @@ export function ViewTabs({
   view,
   onChange,
   arbitrageAvailable,
+  graded = false,
   rowCount,
   mode,
 }: {
   readonly view: ResolvedViewId;
   readonly onChange: (view: ResolvedViewId) => void;
   readonly arbitrageAvailable: boolean;
+  /** The build published a Scorecard (ADR-118). */
+  readonly graded?: boolean;
   /** Which tab set to show. The reader's resolved mode, never the raw URL value. */
   readonly mode: "draft" | "in_season";
   /**
@@ -135,7 +148,7 @@ export function ViewTabs({
    */
   readonly rowCount?: { readonly shown: number; readonly total: number } | undefined;
 }): React.JSX.Element {
-  const tabs = tabsForMode(mode);
+  const tabs = tabsForMode(mode, graded);
   const list = useRef<HTMLDivElement>(null);
   const keyboard = useRef(false);
   const [overflow, setOverflow] = useState<{ start: boolean; end: boolean }>({ start: false, end: false });

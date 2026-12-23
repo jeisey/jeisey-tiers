@@ -76,6 +76,8 @@ _TIE_BREAK = {
     "skill_tree_definitions": "metric_id",
     # ADR-116: a story, not a player, is the record; one player has at most one per preset.
     "insights": "story_id",
+    # ADR-118: a model's grade at one position. It names no player.
+    "scorecard": "position",
 }
 
 

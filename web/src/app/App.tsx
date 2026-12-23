@@ -42,6 +42,7 @@ import {
   type DataStore,
   type InsightsSource,
   type OwnershipHistorySource,
+  type ScorecardSource,
   type SkillTreeSource,
 } from "../data/store";
 import { activeLeagueSnapshot, subscribeActiveLeague, subscribeYoloFiles, yoloFilesSnapshot } from "../data/leagueSignal";
@@ -100,6 +101,9 @@ const MyLeaguesView = lazy(() =>
  * load when the tab is opened; its share view and PNG export load later still, when used.
  */
 const InsightsView = lazy(() => import("./InsightsView").then((module) => ({ default: module.InsightsView })));
+
+/** Scorecard (ADR-118): how the models are doing. View, parser, charts and styles load with the tab. */
+const ScorecardView = lazy(() => import("./ScorecardView").then((module) => ({ default: module.ScorecardView })));
 
 type LoadState =
   | { readonly status: "loading" }
@@ -341,6 +345,7 @@ function SiteBoard({
       ownershipHistory={ownershipHistory}
       byeFilter={byeFilterFor(view, store)}
       insights={view === "insights" ? store.insightsSource(scoring) : null}
+      scorecard={store.scorecardSource(scoring)}
     />
   );
 }
@@ -383,10 +388,13 @@ function Board({
   ownershipHistory,
   byeFilter,
   insights,
+  scorecard,
 }: {
   readonly leagueView: LeagueViewInputs;
   /** The Insights feed's rows and metadata while its tab is open (ADR-116), else null. */
   readonly insights: InsightsSource | null;
+  /** The models' grades (ADR-118). Independent of the in-season bundle: it outlives the season. */
+  readonly scorecard: ScorecardSource;
   /** ADR-115: the bye filter's control on the two boards it applies to. */
   readonly byeFilter: ByeFilterProps | undefined;
   /** The Skill Tree's on-demand loader (ADR-107), or null when the build published none. */
@@ -793,6 +801,7 @@ function Board({
             view={view}
             mode={mode}
             arbitrageAvailable={index.hasArbitrage}
+            graded={scorecard.published}
             rowCount={rowCount}
             onChange={(next) => {
               // The share view belongs to the Insights tab; leaving the tab closes it.
@@ -973,6 +982,17 @@ function Board({
                   headshotFor={(playerId) => index.headshotFor(playerId)?.image_url ?? null}
                 />
               ))}
+            {panelReady && view === "scorecard" && (
+              <Suspense
+                fallback={
+                  <section className="section" aria-busy="true">
+                    <p className="startsit-loading">Loading Scorecard…</p>
+                  </section>
+                }
+              >
+                <ScorecardView source={scorecard} state={state} />
+              </Suspense>
+            )}
             {panelReady && view === "data" && (
               <DataView
                 index={index}

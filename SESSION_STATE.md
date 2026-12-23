@@ -4,7 +4,40 @@ This file is durable cross-session state for coding agents. Keep it concise and 
 
 ## Current phase
 
-**Skill Tree comparisons, portraits for every card, weekly lines that survive an upstream blank —
+**Issue #77, a truncated-download retry, and the Scorecard — 2026-12-23 (ADR-118, PRD CR-038).** On
+`claude/hopeful-newton-7z3m51` from `main` at `311c6d0`.
+
+* **Issue #77** is the automatic announcement of `weekly-startsit-v2`'s first look: insufficient
+  evidence, no action (OPERATIONS §16.9). Unrelated to the two failed refreshes of 2026-12-01, which
+  read truncated nflverse parquet served as HTTP 200; `sources/nflverse_http.py` now retries those.
+* **Scorecard.** A tab and a daily `build-scorecard` step. One measure (`right_calls_v1`): of two
+  players at a position, did the higher-ranked one score more; always beside a simple rule on the
+  same pairs. Weeks 1–15 PPR: rest of season 71.1 v 67.5 (ahead), Start/Sit 67.6 v 64.9 (ahead),
+  draft 65.3 v ADP 67.7 (too close to call, and behind in every week and preset so far).
+* **Facts for the next session.**
+  * `scorecard.json` belongs to **neither bundle** (`validate.py` `_STANDALONE_ARTIFACTS`), because the
+    final grades arrive after week 17, when only the draft bundle is built.
+  * Past ROS boards are not retained; the build replays the frozen model at each cutoff and refuses to
+    grade it if the newest replay does not match the published board.
+  * **Never grade `v2` or use a grade to change a model.** Tests hold both.
+  * The size model carries a 17-week scorecard; WMM cold-visit headroom is 2.3 kB.
+* **Next gate:** owner review; after merge, check the first refresh's *Scorecard* summary line.
+  Before 2027-01-06, decide on the traded-player double count in `weekly/prospective.py` (TASKS).
+
+Validation of this pass (local, `PLAYWRIGHT_CHROMIUM_EXECUTABLE` set):
+
+```
+pytest (unit, contract, leakage, data_quality, integration, model)   all pass
+ruff check / format --check · mypy                                   clean
+tsc · eslint                                                         clean (4 pre-existing warnings)
+vitest                                                               1,284 passed, 1 skipped
+playwright chromium + mobile + a11y + smoke-chromium                 391 passed
+verify:budget on the size model                                      0 failures; Scorecard 11.8 of 15 kB
+build-scorecard, package-site-data, validate-artifacts (real data)   pass, 0 critical, 0 warning
+not run: smoke-firefox, smoke-webkit (browsers not installed here); a production daily-refresh
+```
+
+Previous pass: **Skill Tree comparisons, portraits for every card, weekly lines that survive an upstream blank —
 2026-11-06 (ADR-117, PRD CR-037).** On `claude/dreamy-curie-6z2zv4` from `main` at `ce9fe82`.
 Three owner reports, each reproduced on retained artifacts (runs `40690404597`, `42217730020`).
 

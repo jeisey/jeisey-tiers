@@ -22,7 +22,7 @@ def _passed_facts(repo_root: Path) -> set[str]:
 def test_every_fact_the_refresh_passes_is_printed(repo_root: Path) -> None:
     named = {key for key, _ in workflow_summary.RUN_FACTS}
     passed = _passed_facts(repo_root)
-    assert {"weekly_rows", "weekly_target_week", "ros_rows", "product_mode"} <= passed
+    assert {"weekly_rows", "scorecard", "weekly_target_week", "ros_rows", "product_mode"} <= passed
     # ADR-099's game-day facts.
     assert {
         "refresh_kind",

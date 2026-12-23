@@ -410,6 +410,32 @@ def _rank_skill_cohorts(
             row["cohort_size"] = len(rows)
 
 
+def _scorecard(templates: list[dict[str, Any]], seed: int) -> list[dict[str, Any]]:
+    """ADR-118: every grade at its season-end size, 17 weeks of late-season pair counts."""
+    rng = random.Random(seed + 118)
+    rows = []
+    for template in templates:
+        row = dict(template)
+        row["weeks"] = []
+        for week in range(1, 18):
+            calls = (
+                rng.randint(3_300, 3_500) if row["position"] == "ALL" else rng.randint(270, 1_770)
+            )
+            right, rule = (round(calls * rng.uniform(0.55, 0.75) * 2) / 2 for _ in range(2))
+            row["weeks"].append(
+                {
+                    "week": week,
+                    "calls": calls,
+                    "right_calls": right,
+                    "yardstick_right_calls": rule,
+                    "right_rate": round(right / calls, 4),
+                    "yardstick_rate": round(rule / calls, 4),
+                },
+            )
+        rows.append(row)
+    return rows
+
+
 def _insights(
     records: dict[str, list[dict[str, Any]]],
     templates: Mapping[str, list[dict[str, Any]]],
@@ -840,6 +866,7 @@ def build(out: Path, seed: int = 20260930) -> None:
             records["recent_form"].append(row)
 
     _insights(records, templates, profile, players, clone, seed)
+    records["scorecard"] = _scorecard(templates["scorecard"], seed)
 
     if out.exists():
         shutil.rmtree(out)

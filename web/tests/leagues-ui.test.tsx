@@ -130,6 +130,7 @@ describe("the tab", () => {
       "tab-trade",
       "tab-opportunity",
       "tab-potw",
+      "tab-scorecard",
       "tab-data",
     ]);
     expect(screen.getByRole("tab", { name: "My Leagues" }).getAttribute("aria-selected")).toBe("true");

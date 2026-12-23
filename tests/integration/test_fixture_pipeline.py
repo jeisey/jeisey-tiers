@@ -96,6 +96,8 @@ def test_pipeline_runs_end_to_end_without_network(pipeline_result):
         "recent_form",
         # ADR-116. Insights, by the production builder over every record above.
         "insights",
+        # ADR-118. The Scorecard, by the production grader over the same season.
+        "scorecard",
     }
     assert all(records for records in pipeline_result.records.values())
 

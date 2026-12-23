@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/schemas/scorecard_record.schema.json",
+  "title": "ScorecardRecord",
+  "description": "How often one served model's ranking turned out right, at one position in one scoring preset, under `right_calls_v1` (ADR-118). Take any two players at the same position from the graded pool: a right call is the higher-ranked one scoring more. The simple rule a manager would otherwise use is graded on exactly the same pairs. OBSERVED ACCURACY of rankings already published, never a model input and never used to select, tune or promote a model. The shadow start/sit challenger is not graded here. No player is named.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "build_id", "season", "through_week", "scoring_preset", "model",
+    "position", "rule_version", "model_version", "yardstick", "pool_size", "calls",
+    "right_calls", "yardstick_right_calls", "right_rate", "yardstick_rate", "gap", "gap_low",
+    "gap_high", "verdict", "weeks"
+  ],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "build_id": {"type": "string", "minLength": 1},
+    "season": {"type": "integer", "minimum": 2000},
+    "through_week": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The last finished week graded. Every week from 1 to it is over and its results are in."
+    },
+    "scoring_preset": {"enum": ["STD", "HALF", "PPR"]},
+    "model": {
+      "enum": ["draft", "ros", "start_sit"],
+      "description": "draft: the 12-team draft board's fair rank against points from week 1. ros: each week's rest-of-season board, by median projected points remaining, against points scored since. start_sit: the last projection saved before each kickoff against that game's points, for players who appeared."
+    },
+    "position": {
+      "enum": ["ALL", "QB", "RB", "WR", "TE"],
+      "description": "ALL adds the four positions' counts; players are only ever compared within a position."
+    },
+    "rule_version": {"const": "right_calls_v1"},
+    "model_version": {"type": "string", "minLength": 1},
+    "yardstick": {
+      "enum": ["adp", "season_points", "season_average"],
+      "description": "The simple rule: average draft position at the draft cutoff (draft), points scored through the board's week (ros), points per game so far (start_sit)."
+    },
+    "pool_size": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many players a week's grade is over: the simple rule's top 24 QB, 48 RB, 60 WR and 24 TE, or the sum over the positions graded for ALL. Fewer are graded when fewer qualify."
+    },
+    "calls": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Pairs graded. Pairs whose players scored the same are not counted. For ros and start_sit the sum over weeks; for draft, one ranking, the last week's season-to-date count."
+    },
+    "right_calls": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Pairs the model had the right way round. A pair it ranked level counts as half."
+    },
+    "yardstick_right_calls": {"type": "number", "minimum": 0},
+    "right_rate": {"type": "number", "minimum": 0, "maximum": 1, "description": "right_calls / calls, to 0.0001. 0.5 is a coin flip."},
+    "yardstick_rate": {"type": "number", "minimum": 0, "maximum": 1},
+    "gap": {"type": "number", "minimum": -1, "maximum": 1, "description": "(right_calls - yardstick_right_calls) / calls, to 0.0001."},
+    "gap_low": {
+      "type": "number",
+      "minimum": -1,
+      "maximum": 1,
+      "description": "The low end of the 95% interval of `gap` over 1,000 re-draws of the players."
+    },
+    "gap_high": {"type": "number", "minimum": -1, "maximum": 1},
+    "verdict": {
+      "enum": ["ahead", "behind", "too_close"],
+      "description": "ahead when gap_low > 0, behind when gap_high < 0, otherwise too_close. Always too_close below 100 calls."
+    },
+    "weeks": {
+      "type": "array",
+      "minItems": 1,
+      "description": "One entry per graded week, ascending. draft: the season-to-date grade after that week. ros: the board made after that week, graded on everything since. start_sit: that week's games.",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["week", "calls", "right_calls", "yardstick_right_calls", "right_rate", "yardstick_rate"],
+        "properties": {
+          "week": {"type": "integer", "minimum": 1},
+          "calls": {"type": "integer", "minimum": 1},
+          "right_calls": {"type": "number", "minimum": 0},
+          "yardstick_right_calls": {"type": "number", "minimum": 0},
+          "right_rate": {"type": "number", "minimum": 0, "maximum": 1},
+          "yardstick_rate": {"type": "number", "minimum": 0, "maximum": 1}
+        }
+      }
+    }
+  }
+}

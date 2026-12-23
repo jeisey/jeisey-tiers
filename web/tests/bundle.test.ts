@@ -291,6 +291,26 @@ describe("what a first paint fetches (ADR-098)", () => {
     }
   });
 
+  it("the Scorecard needs one scoring preset's grades and no in-season file (ADR-118)", async () => {
+    serve({ ...everything(), ...inSeasonFixtureFiles() });
+    const store = await openSite();
+    for (const leaguePreset of ["redraft-10", "redraft-14"]) {
+      expect(requiredKeys(store.manifest, { view: "scorecard", leaguePreset, scoring: "HALF", cardPlayerId: null })).toEqual([
+        "players",
+        "scorecard/HALF",
+      ]);
+    }
+    for (const view of ["ros", "insights", "startsit", "data", "tiers"] as const) {
+      const keys = requiredKeys(store.manifest, { view, leaguePreset: "redraft-12", scoring: "PPR", cardPlayerId: null });
+      expect(keys.some((key) => key.startsWith("scorecard/"))).toBe(false);
+    }
+    await store.ensure(["scorecard/HALF"]);
+    const source = store.scorecardSource("HALF");
+    expect(source).toMatchObject({ published: true, compatible: true });
+    expect(source.rows).toHaveLength(15);
+    expect(source.rows.every((row) => row.scoring_preset === "HALF")).toBe(true);
+  });
+
   it("the Insights tab needs one scoring preset's stories and the shared status slice, nothing heavy (ADR-116)", async () => {
     serve({ ...everything(), ...inSeasonFixtureFiles() });
     const store = await openSite();
