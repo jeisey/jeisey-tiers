@@ -1,0 +1,42 @@
+# Timestamped evidence of a player's NFL team at the draft anchor (ADR-119).
+#
+# nflverse publishes no pre-2025 roster or depth observation with a timestamp, and ADR-018 /
+# ADR-022 rightly refuse week-1 files. The dynastyprocess player-id file is the same mirror
+# nflreadpy's `load_ff_playerids` reads; its Git history carries what a release asset cannot:
+# the instant each version existed. Each entry pins one commit made BEFORE that season's
+# anchor. The loader refuses a commit after the anchor and a file whose digest has changed.
+#
+# Only `team`, `position`, the ids and the draft slot (which identifies rookies) are read. The repository also holds
+# FantasyPros ranks and trade values in OTHER files; those are market data and are never read.
+version: anchor_team_snapshots_v1
+source_id: dynastyprocess_player_ids
+url_template: "https://raw.githubusercontent.com/dynastyprocess/data/{commit}/files/db_playerids.csv"
+snapshots:
+  - season: 2020
+    commit: f7c1b5fcdc70ddd11e110d5573a824106a6f81cd
+    committed_at_utc: "2020-09-04T06:07:08Z"
+    sha256: 52fa350940f0a798f718dd6415bc65541860a0faae1701afb8f9c73a2ce94523
+  - season: 2021
+    commit: 701109e4735b181bfa6696ef0e7873dbd437ccf9
+    committed_at_utc: "2021-09-03T02:23:29Z"
+    sha256: 2f7003901bdf89b813600f5844e0773b8f9996274151eac53897429ce3fd53aa
+  - season: 2022
+    commit: f0ff5934399c592360aad25e2e0f39a38ec1d82e
+    committed_at_utc: "2022-09-02T03:13:12Z"
+    sha256: 557861234774714811d122981340f77c607db6e769d202d1dcf1f8370a93f6cd
+  - season: 2023
+    commit: abc230c6c2ca5341d869ffd89ff6038fece7524b
+    committed_at_utc: "2023-09-01T01:37:29Z"
+    sha256: 89055ad05bf51d8d35f4356a85131d740d10ffcdc5dc0c317898101880ea2771
+  - season: 2024
+    commit: b9d2e2b4269f91a626f241c49f127080c5a3d068
+    committed_at_utc: "2024-08-30T01:52:30Z"
+    sha256: b7bb75a152525441461cb6ce64e19b0b3cdc40b1c13bb064134efcd8b5ad0a2c
+  - season: 2025
+    commit: 85c4a9a87901f18af3f73b658d89988870510a94
+    committed_at_utc: "2025-08-29T02:14:58Z"
+    sha256: 669f0c9e9c2083fb0334cdcbae43dca9573afc910baf922a4e8330e86661ad17
+  - season: 2026
+    commit: eee44093a611d97b4866583d865f9cd5bed3ca4e
+    committed_at_utc: "2026-09-04T04:50:57Z"
+    sha256: a02b7dc2364a8b8de2bd3c91147b1dce46033f627a382161c409b29c5e7defd2

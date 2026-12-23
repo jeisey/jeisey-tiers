@@ -897,6 +897,37 @@ sources:
       - "FantasyPros terms change."
       - "The deployment stops being non-commercial."
       - "A published metric would require redistributing the underlying ranking data."
+  dynastyprocess_player_ids:
+    policy: production_allowed
+    verified: true
+    verified_at: "2026-12-23"
+    policy_decided_at: "2026-12-23"
+    criticality: important
+    cost: free
+    decision_ref: "docs/DECISIONS.md ADR-119"
+    repo_url: "https://github.com/dynastyprocess/data"
+    license: "GPL-3.0 (the repository's LICENSE file)"
+    license_evidence:
+      - "https://raw.githubusercontent.com/dynastyprocess/data/master/LICENSE"
+    pinned_in: "config/anchor-team-snapshots.yaml"
+    file: "files/db_playerids.csv"
+    columns_read: [mfl_id, gsis_id, team, position, draft_year, draft_round, draft_pick]
+    roles:
+      # The team each player was listed with on the last commit before the draft anchor. The
+      # commit time is the observation time; the file's digest is checked on every read.
+      - intrinsic_feature_anchor_team
+    forbidden_roles:
+      - public_artifact_field
+      - public_redistribution
+    redistribution_note: >-
+      Read and reduced to model inputs; no row of the file is committed or served. The other
+      files in the repository, FantasyPros rankings among them, stay under their own entries.
+    known_issues:
+      - id: rookies_without_gsis_id
+        detail: >-
+          Five of the seven August files give drafted rookies no gsis_id. They are matched on
+          their draft slot. A later file is never used to fill an id: that would reveal who
+          lasted in the league.
   sportsdataio:
     policy: paid_optional
     verified: false

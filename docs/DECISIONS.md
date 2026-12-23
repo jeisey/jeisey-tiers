@@ -8771,3 +8771,41 @@ search; the false all-kicked-off notice now also requires no pending or unmodell
   re-scopes; nine deep tight ends have no ESPN id on any nflverse bridge; two provider addresses
   404 (Jack Strand, Kevin Foelsch) and draw the monogram.
 
+
+## ADR-119 — Draft model v2: the team at the draft, a blended model, and one sealed comparison with v1
+
+**Status:** proposed, 2026-12-23. **Relies on:** ADR-002 (no market input), ADR-018/022 (no
+week-1 files), ADR-029 and ADR-036 (the promotion gate, the spent 2025 holdout), ADR-037 (the
+artifact format). **Changes nothing served:** v1 stays in production. ADR-118 is taken by the
+Scorecard branch.
+
+**Context.** The owner asked for a 2027 draft model shown to beat the 2026 one on completed 2026
+points. Reading v1's errors on past folds showed where it was blind: it did not know which team a
+player was on at the draft, or whether he had one. The 20 players it projected above 80 PPR
+points while they were unsigned in late August (2020–2025) averaged 126 projected and 9 scored.
+
+### Decisions
+
+1. **Read each player's team at the draft from a dated public record.** The last commit of the
+   `dynastyprocess` player-id file before each anchor, pinned by digest, 2020 on (DATA_SOURCES
+   §27). An id may come from the draft slot or an earlier file, never a later one. The first
+   version allowed later files, and that told training which players had lasted.
+2. **Average two kinds of model.** v1's hurdle orders players better; a bagged direct model has
+   lower error on the players who get drafted. Each gets half the weight.
+3. **Correct for the depth chart in a small separate stage**, because only 2025 on has one at the
+   anchor. It learns differences between slots; that year's scoring level is removed first.
+4. **Resample players, not rows, for every interval.** The existing bootstrap counts one player
+   three times, once per scoring preset.
+5. **Seal 2026 until everything was committed.** The protocol, the code, the artifact and the
+   digest of both models' 2026 predictions precede the first read of a 2026 result in the
+   branch's history. 2026 is scored once.
+
+### Rejected
+
+* **Win totals or any betting line.** Forbidden by ADR-002, and a trial kept outside the
+  code found no measurable gain.
+* **Consensus rankings as an input.** Forbidden. They were read only to compare against, outside
+  the repository, and no comparison with them is published (ADR-014).
+* **More lagged statistics, a linear member, a bagged hurdle.** No gain or a loss on the folds.
+* **College production.** Not tried: what the survey found suggested little beyond draft slot.
+

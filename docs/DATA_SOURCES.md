@@ -1307,3 +1307,27 @@ construction, never a closing line.
 **Rights.** Unchanged: nflverse CC-BY 4.0, attributed; spread and total only; the residual
 question about the upstream book stays recorded as `schedule_lines_context_only`.
 
+
+## 27. The team a player was on at a past draft (2026-12-23, ADR-119)
+
+**The gap.** nflverse has no roster before 2025 that says when it was observed, and its week-1
+files postdate the draft (ADR-018, ADR-022). So v1 does not know a free agent changed teams.
+
+**The source.** `files/db_playerids.csv` in `github.com/dynastyprocess/data`, which
+`load_ff_playerids` already reads. It is rewritten weekly and lists each player's current team.
+Its Git history keeps every version with the time it was committed. For 2020–2026,
+`config/anchor-team-snapshots.yaml` pins the last such commit before that season's draft anchor
+by hash, time and SHA-256. The loader refuses a commit after the anchor or a changed file.
+
+**Verified 2026-12-23.** All seven commits precede their anchors by about five days. Of the
+skill players eligible in each season 2021–2025, 84–94% have a team or free-agent entry; 2020
+has 76%. Every drafted rookie of 2020–2025 is matched, by draft slot, with no disagreement
+where the file also has his `gsis_id`.
+
+**Rights.** The repository's `LICENSE` is GPL-3.0, which corrects the earlier note that the
+mirror states no licence. Nothing from the file is committed or served; only the seven columns
+in the registry entry are read. FantasyPros ranks sit in *other* files of the repository and
+remain `benchmark_only` (ADR-014).
+
+**Rejected for the same job.** nflverse week-1 rosters and depth charts (after the draft), and
+any `latest` file with no commit time.

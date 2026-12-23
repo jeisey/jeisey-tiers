@@ -129,13 +129,13 @@ class BootstrapDelta:
         }
 
 
-def _cell_seed(base_seed: int, key: str) -> int:
+def cell_seed(base_seed: int, key: str) -> int:
     digest = hashlib.sha256(f"{base_seed}:{key}".encode()).digest()
     return int.from_bytes(digest[:8], "big") % (2**63 - 1)
 
 
 def _indices(cell: PairedCell, *, base_seed: int, replicates: int) -> NDArray[np.int64]:
-    generator = np.random.default_rng(_cell_seed(base_seed, cell.key))
+    generator = np.random.default_rng(cell_seed(base_seed, cell.key))
     return generator.integers(0, cell.size, size=(replicates, cell.size), dtype=np.int64)
 
 
@@ -194,7 +194,7 @@ def _row_top_k_recall(actual: Floats, predicted: Floats, k: int) -> Floats:
     return np.sum(actual_mask & predicted_mask, axis=1) / float(depth)
 
 
-def _cell_statistics(
+def cell_statistics(
     cell: PairedCell,
     indices: NDArray[np.int64],
     levels: Sequence[float],
@@ -253,7 +253,7 @@ def paired_bootstrap(
     if not cells:
         raise ValueError("a paired bootstrap needs at least one evaluation cell")
     per_cell = {
-        cell.key: _cell_statistics(
+        cell.key: cell_statistics(
             cell,
             _indices(cell, base_seed=seed, replicates=replicates),
             levels,
