@@ -2849,3 +2849,21 @@ artifacts (runs `40690404597`, Oct 28; `42217730020`, Nov 6) before any change. 
       one row per player and week.
 - [ ] **Watch:** the draft board has trailed ADP every week of 2026 in every preset. One season cannot
       settle it; the 2027 model review should look at it with the sealed-season evidence.
+
+## Draft model v2 for 2027 — 2026-12-23 (ADR-119)
+
+Exit gate: `draft_v2_holdout_v1` (`docs/experiments/draft-v2-2026-12-23/PROTOCOL.md`), frozen in
+`70d76ac` before any 2026 result was read. **Passed.**
+
+- [x] **Data.** Teams at the draft for 2020–2026 from pinned commits; ids never filled from a later
+      file; drafted rookies matched by draft slot.
+- [x] **Model.** `src/ffdraft/draft_v2/`: 100 inputs, five averaged members, a depth-chart stage.
+      Artifact in `models/shadow/intrinsic-anchor-blend-v2`, card in `models/cards/`.
+- [x] **Development.** Folds 2018–2025: MAE −0.32 on all players, −0.44 on the drafted pool.
+- [x] **2026 holdout, weeks 1–15.** MAE −1.66 on all players, −5.03 on the drafted pool.
+- [x] **Docs.** ADR-119, MODELING §38, DATA_SOURCES §27, source registry, OPERATIONS §16.17.
+- [ ] After week 17: re-score 2026 over the whole season.
+- [ ] After week 17: refit on 2014–2026, with 2026 out-of-fold rows for the depth stage.
+- [ ] Late August 2027: pin that week's team snapshot.
+- [ ] Owner decision: serve v2 for the 2027 draft. Until then v1 serves.
+- [ ] Open: v2's order still trails ADP on the Scorecard's test (66.4% against 67.7% right).

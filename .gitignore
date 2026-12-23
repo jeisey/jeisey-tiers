@@ -30,6 +30,10 @@ data/ros/
 # `ffdraft build-weekly-dataset` and `ffdraft evaluate-weekly`; the committed record is
 # docs/experiments/weekly-startsit/.
 data/weekly/
+# Draft model v2: the development frame, pinned snapshots and out-of-fold predictions
+# (ADR-119). Reproducible with `python -m ffdraft.draft_v2`; the committed record is
+# docs/experiments/draft-v2-2026-12-23/.
+data/draft-v2/
 
 # Node
 node_modules/

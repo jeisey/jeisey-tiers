@@ -1485,6 +1485,35 @@ uv run ffdraft build-scorecard --season 2026 --store market-data
 * **Do not use a grade to change a model.** It is this season's outcomes, which are held out. In
   particular never extend it to the shadow `v2`: that is a look outside section 16.9's two.
 
+### 16.17 Draft model v2 for 2027 (ADR-119)
+
+`intrinsic-anchor-blend-v2` is a shadow model; no workflow runs it. Its commands perform
+network I/O and keep intermediates in `--work` (use `data/draft-v2/`, which is git-ignored).
+
+```bash
+# 1. The rolling folds, and the out-of-fold predictions the depth stage learns from (~15 min on 4 cores).
+uv run python -m ffdraft.draft_v2 develop --work data/draft-v2 --workers 4
+# 2. The artifact, models/shadow/intrinsic-anchor-blend-v2. Deterministic.
+uv run python -m ffdraft.draft_v2 train --work data/draft-v2 --workers 4
+# 3. The 2026 holdout. Consumed on 2026-12-23: running it again reproduces, it decides nothing.
+uv run python -m ffdraft.draft_v2 holdout --work data/draft-v2
+# 4. The model card, from the two reports and the artifact.
+uv run python -m ffdraft.draft_v2 card
+```
+
+**Before it can serve the 2027 draft**, in order:
+
+1. After week 17 is final, re-score the holdout over the whole season as a check (a change of
+   verdict is a finding to record, not a reason to tune).
+2. Refit on 2014–2026 once `scripts/retrain_gate.py` says 2026 is complete: `develop` and then
+   `train`, both with `--last-season 2026` and with their own `--report` and `--output` so the
+   evidence and the scored artifact are kept. The depth stage then learns from two seasons.
+3. In the last days before the 2027 anchor, pin that week's `db_playerids.csv` commit and
+   digest in `config/anchor-team-snapshots.yaml`. The loader refuses a commit after the anchor
+   and a season with no pin.
+4. Wire it into `ffdraft build-current` behind an owner decision, with the page budget and
+   board checks a change of served model needs. Until then v1 serves.
+
 ## 17. Serving the site under load (ADR-098)
 
 ### 17.1 How GitHub Pages serves this site — verified 2026-09-30

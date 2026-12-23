@@ -1460,3 +1460,55 @@ own metrics: selection, calibration and promotion never read it.
   drawn, not which season: one season is one draft.
 * **Weekly points are noisy.** With perfect knowledge of every player's true mean, a pairwise hit
   rate is still far below 100%, so the simple rule's rate is the reference, not perfection.
+
+## 38. Draft model v2: `intrinsic-anchor-blend-v2` (ADR-119)
+
+A shadow candidate for the 2027 draft. The site serves v1 until it is promoted. Code:
+`src/ffdraft/draft_v2/`. Numbers: `models/cards/intrinsic-anchor-blend-v2.md`.
+
+### 38.1 Features, `intrinsic_anchor_v2`
+
+v1's 78 inputs unchanged, plus 22. Every one is known at the draft anchor.
+
+| Group | What it holds | Where it comes from |
+|---|---|---|
+| Team at the draft (12) | whether he is signed or changed teams; his rank and share of his position room; the room's other players, the quarterback and what departed players leave behind, all in last seasons' expected points; the team's last-season volume | the last commit of `db_playerids.csv` before the anchor, pinned by digest in `config/anchor-team-snapshots.yaml`, 2020 on |
+| Last roster status (5) | active, reserve, practice squad, cut or retired at the end of last season | nflverse season rosters, season − 1 |
+| Derived (5) | points and expected points per game over three seasons, weighted 5/4/3 and shrunk toward zero; log draft slot; squared distance from age 26; inverse of last season's role rank | v1's own sources |
+
+**No later file may fill an id.** August files usually list drafted rookies without a
+`gsis_id`. Taking the id from a later file is a leak: only players who lasted have one there.
+Rookies are matched by draft slot instead, and other gaps only from earlier files.
+
+### 38.2 Stage 1: two views averaged
+
+Half the weight is v1's availability × performance hurdle on the v2 features. The other half
+is four direct season-total quantile models that differ only in seed. Quantiles are averaged
+level by level, which cannot make them cross.
+
+### 38.3 Stage 2: the depth chart
+
+Depth charts observed at the anchor exist from 2025 only (ADR-018). One season cannot teach a
+boosted tree a column that is empty in every other row, so stage 2 is a small regression: per
+position and preset, an intercept and slope for each depth slot (QB 2, RB 4, TE 3, WR 6, then
+everyone else) on the square-root scale, fitted to the median by iteratively reweighted least
+squares with a ridge penalty of 5. It learns from **out-of-fold** stage-1 predictions and
+moves all five quantiles by the median's shift. Before 2025 it does nothing.
+
+It learns differences between slots, not how a position scored that year. Each training
+season's level (its starters' median residual, relative to their projections) is removed first,
+because it does not carry over: over the 2018–2025 folds its year-to-year correlation is
+between −0.42 and 0.19 by position. Without this step 2025's strong running-back year would
+have raised every 2026 running back.
+
+### 38.4 Tried and dropped
+
+On the 2018–2025 folds: replacing the hurdle with a direct model alone (worse order), bagging
+the hurdle (no gain), a linear quantile member (much worse on draftable players), more lagged
+statistics (no gain), and preseason win totals (no gain, and forbidden as a market proxy).
+
+### 38.5 Evaluation
+
+`docs/experiments/draft-v2-2026-12-23/PROTOCOL.md`. Intervals resample players, with one draw
+shared by the three scoring presets. The earlier `paired_bootstrap` draws each preset
+separately, as if one player were three, so its intervals are too narrow.

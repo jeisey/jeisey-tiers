@@ -1,0 +1,392 @@
+{
+  "all_eligible": {
+    "criteria": {
+      "coverage_band": [
+        0.6,
+        0.95
+      ],
+      "criteria_version": "phase3_promotion_v1",
+      "max_rank_regression": 0.01,
+      "positional_mae_tolerance": 0.03,
+      "positional_rank_tolerance": 0.03,
+      "primary_baseline": "B0",
+      "primary_point_metric": "mae",
+      "primary_probabilistic_metric": "mean_pinball",
+      "rank_metric": "spearman",
+      "require_interval_excludes_zero": true,
+      "rules": [
+        "macro MAE improves and its paired 95% CI excludes zero",
+        "macro mean pinball loss improves and its paired 95% CI excludes zero",
+        "macro Spearman falls by no more than max_rank_regression",
+        "no position exceeds the MAE, Spearman or coverage tolerances"
+      ]
+    },
+    "deltas": {
+      "mae": {
+        "baseline": 21.939927242200593,
+        "candidate": 21.61681623460501,
+        "ci_excludes_zero": true,
+        "ci_high": -0.1754488282087488,
+        "ci_low": -0.47129322183278266,
+        "delta": -0.32311100759558187,
+        "favours_candidate": true,
+        "lower_is_better": true,
+        "metric": "mae",
+        "replicates": 2000,
+        "seed": 20260819,
+        "share_favouring_candidate": 1.0
+      },
+      "mean_pinball": {
+        "baseline": 8.096442147116726,
+        "candidate": 7.899787761218184,
+        "ci_excludes_zero": true,
+        "ci_high": -0.1537436306221283,
+        "ci_low": -0.24337045142638675,
+        "delta": -0.19665438589854123,
+        "favours_candidate": true,
+        "lower_is_better": true,
+        "metric": "mean_pinball",
+        "replicates": 2000,
+        "seed": 20260819,
+        "share_favouring_candidate": 1.0
+      },
+      "spearman": {
+        "baseline": 0.7387950773479967,
+        "candidate": 0.7414077768480646,
+        "ci_excludes_zero": false,
+        "ci_high": 0.007242186819988067,
+        "ci_low": -0.0028831260553266315,
+        "delta": 0.0026126995000679276,
+        "favours_candidate": false,
+        "lower_is_better": false,
+        "metric": "spearman",
+        "replicates": 2000,
+        "seed": 20260819,
+        "share_favouring_candidate": 0.8005
+      }
+    },
+    "failures": [],
+    "model_id": "intrinsic-anchor-blend-v2 (stage 1)",
+    "passed": true,
+    "positional_collapse": [],
+    "positional_evidence": [
+      {
+        "baseline_mae": 33.99343411414856,
+        "baseline_spearman": 0.6867748495402406,
+        "candidate_coverage_p10_p90": 0.750373055556414,
+        "candidate_mae": 33.63954040542029,
+        "candidate_spearman": 0.6899967879598158,
+        "mae_regression": -0.010410648937083298,
+        "position": "QB",
+        "rank_regression": -0.0032219384195751877
+      },
+      {
+        "baseline_mae": 23.170095642705636,
+        "baseline_spearman": 0.7502440573594443,
+        "candidate_coverage_p10_p90": 0.7489341881312974,
+        "candidate_mae": 22.907175485656285,
+        "candidate_spearman": 0.75943209618434,
+        "mae_regression": -0.011347391961764416,
+        "position": "RB",
+        "rank_regression": -0.009188038824895717
+      },
+      {
+        "baseline_mae": 13.279287117216091,
+        "baseline_spearman": 0.749820434320931,
+        "candidate_coverage_p10_p90": 0.7487110101550655,
+        "candidate_mae": 13.043810903273139,
+        "candidate_spearman": 0.7508303185407891,
+        "mae_regression": -0.017732594518395987,
+        "position": "TE",
+        "rank_regression": -0.0010098842198580371
+      },
+      {
+        "baseline_mae": 17.31689209473208,
+        "baseline_spearman": 0.7683409681713712,
+        "candidate_coverage_p10_p90": 0.8204042370149901,
+        "candidate_mae": 16.876738144070295,
+        "candidate_spearman": 0.7653719047073135,
+        "mae_regression": -0.025417606592102193,
+        "position": "WR",
+        "rank_regression": 0.002969063464057675
+      }
+    ],
+    "reasons": [
+      "point accuracy: mae -0.3231 [-0.4713, -0.1754]",
+      "probabilistic quality: mean_pinball -0.1967 [-0.2434, -0.1537]",
+      "ranking: spearman +0.0026 within tolerance",
+      "no positional collapse across 4 position(s)"
+    ],
+    "window_policy": "rolling origin 2018-2025"
+  },
+  "by_season": [
+    {
+      "mae_baseline": 23.20949543465915,
+      "mae_candidate": 23.114633411567763,
+      "mean_pinball_baseline": 8.65344465373772,
+      "mean_pinball_candidate": 8.442813541862801,
+      "rows": 3234,
+      "season": 2018,
+      "spearman_baseline": 0.679342840425551,
+      "spearman_candidate": 0.6764483316220894
+    },
+    {
+      "mae_baseline": 22.085700000029053,
+      "mae_candidate": 21.947203410214204,
+      "mean_pinball_baseline": 8.3976372384812,
+      "mean_pinball_candidate": 8.226120218430747,
+      "rows": 3276,
+      "season": 2019,
+      "spearman_baseline": 0.7117174977253765,
+      "spearman_candidate": 0.698924201147094
+    },
+    {
+      "mae_baseline": 21.05171375381326,
+      "mae_candidate": 20.739726378351705,
+      "mean_pinball_baseline": 7.881657678984072,
+      "mean_pinball_candidate": 7.706560541241893,
+      "rows": 3195,
+      "season": 2020,
+      "spearman_baseline": 0.7538449781150173,
+      "spearman_candidate": 0.746956200897621
+    },
+    {
+      "mae_baseline": 22.934217688575334,
+      "mae_candidate": 22.714265166237663,
+      "mean_pinball_baseline": 8.440472769775536,
+      "mean_pinball_candidate": 8.301074185254542,
+      "rows": 3168,
+      "season": 2021,
+      "spearman_baseline": 0.7207778082022857,
+      "spearman_candidate": 0.7248128229347617
+    },
+    {
+      "mae_baseline": 22.18871390829554,
+      "mae_candidate": 22.21454353447466,
+      "mean_pinball_baseline": 8.051945782823294,
+      "mean_pinball_candidate": 7.877490107593386,
+      "rows": 3024,
+      "season": 2022,
+      "spearman_baseline": 0.7356129966198853,
+      "spearman_candidate": 0.756795714982291
+    },
+    {
+      "mae_baseline": 21.923515795844967,
+      "mae_candidate": 21.768322266244812,
+      "mean_pinball_baseline": 8.127286143207414,
+      "mean_pinball_candidate": 8.009801482864313,
+      "rows": 3219,
+      "season": 2023,
+      "spearman_baseline": 0.755710058215027,
+      "spearman_candidate": 0.7669959978857257
+    },
+    {
+      "mae_baseline": 21.786654173389607,
+      "mae_candidate": 20.548243290777844,
+      "mean_pinball_baseline": 7.950330319191643,
+      "mean_pinball_candidate": 7.563168428975548,
+      "rows": 3150,
+      "season": 2024,
+      "spearman_baseline": 0.7738999282979974,
+      "spearman_candidate": 0.7802118959837662
+    },
+    {
+      "mae_baseline": 20.339407182997817,
+      "mae_candidate": 19.887592418971384,
+      "mean_pinball_baseline": 7.268762590732924,
+      "mean_pinball_candidate": 7.071273583522245,
+      "rows": 3312,
+      "season": 2025,
+      "spearman_baseline": 0.779454511182834,
+      "spearman_candidate": 0.7801170493311683
+    }
+  ],
+  "drafted_pool": {
+    "deltas": {
+      "mae": {
+        "baseline": 54.21057522904466,
+        "candidate": 53.76829154267955,
+        "ci_excludes_zero": false,
+        "ci_high": 0.10327275204834478,
+        "ci_low": -0.9841361249840775,
+        "delta": -0.4422836863651085,
+        "favours_candidate": false,
+        "lower_is_better": true,
+        "metric": "mae",
+        "replicates": 2000,
+        "seed": 20260819,
+        "share_favouring_candidate": 0.953
+      },
+      "mean_pinball": {
+        "baseline": 19.362655172317258,
+        "candidate": 19.168270714531822,
+        "ci_excludes_zero": true,
+        "ci_high": -0.06761547838932541,
+        "ci_low": -0.3173116750670907,
+        "delta": -0.19438445778543567,
+        "favours_candidate": true,
+        "lower_is_better": true,
+        "metric": "mean_pinball",
+        "replicates": 2000,
+        "seed": 20260819,
+        "share_favouring_candidate": 0.9995
+      },
+      "spearman": {
+        "baseline": 0.4379157501449171,
+        "candidate": 0.4596722853791529,
+        "ci_excludes_zero": true,
+        "ci_high": 0.036851521905443115,
+        "ci_low": 0.005738454204343767,
+        "delta": 0.021756535234235763,
+        "favours_candidate": true,
+        "lower_is_better": false,
+        "metric": "spearman",
+        "replicates": 2000,
+        "seed": 20260819,
+        "share_favouring_candidate": 0.996
+      }
+    },
+    "positional_evidence": [
+      {
+        "baseline_mae": 74.42081851258808,
+        "baseline_spearman": 0.3566024804292802,
+        "candidate_coverage_p10_p90": 0.6455769230769232,
+        "candidate_mae": 74.53560677061643,
+        "candidate_spearman": 0.37619511289042196,
+        "mae_regression": 0.0015424213321293245,
+        "position": "QB",
+        "rank_regression": -0.019592632461141735
+      },
+      {
+        "baseline_mae": 55.86107983989575,
+        "baseline_spearman": 0.5224765091172258,
+        "candidate_coverage_p10_p90": 0.6671916393566919,
+        "candidate_mae": 55.18295156452726,
+        "candidate_spearman": 0.5455240379409932,
+        "mae_regression": -0.012139548274256184,
+        "position": "RB",
+        "rank_regression": -0.023047528823767482
+      },
+      {
+        "baseline_mae": 39.685763684058024,
+        "baseline_spearman": 0.35336983804861505,
+        "candidate_coverage_p10_p90": 0.685428367928368,
+        "candidate_mae": 39.188846734935346,
+        "candidate_spearman": 0.3802108872208674,
+        "mae_regression": -0.012521289827724595,
+        "position": "TE",
+        "rank_regression": -0.02684104917225233
+      },
+      {
+        "baseline_mae": 46.874638879636755,
+        "baseline_spearman": 0.5192141729845478,
+        "candidate_coverage_p10_p90": 0.7340446517266138,
+        "candidate_mae": 46.16576110063926,
+        "candidate_spearman": 0.5367591034643288,
+        "mae_regression": -0.015122842456828975,
+        "position": "WR",
+        "rank_regression": -0.017544930479781007
+      }
+    ],
+    "rows": 4725
+  },
+  "drafted_pool_by_season": [
+    {
+      "mae_baseline": 54.153788432776906,
+      "mae_candidate": 53.63601896973427,
+      "mean_pinball_baseline": 19.949117863226196,
+      "mean_pinball_candidate": 19.727056386445437,
+      "rows": 591,
+      "season": 2018,
+      "spearman_baseline": 0.38968649987093396,
+      "spearman_candidate": 0.40497777648354066
+    },
+    {
+      "mae_baseline": 55.007790300001666,
+      "mae_candidate": 54.63313200568899,
+      "mean_pinball_baseline": 19.99062117470756,
+      "mean_pinball_candidate": 19.785759022682115,
+      "rows": 603,
+      "season": 2019,
+      "spearman_baseline": 0.4441282822415437,
+      "spearman_candidate": 0.4693438373120433
+    },
+    {
+      "mae_baseline": 52.213689641043004,
+      "mae_candidate": 51.128059197338,
+      "mean_pinball_baseline": 19.09792367750017,
+      "mean_pinball_candidate": 18.911485968511418,
+      "rows": 585,
+      "season": 2020,
+      "spearman_baseline": 0.461437215907621,
+      "spearman_candidate": 0.4902469780060527
+    },
+    {
+      "mae_baseline": 58.11339041731944,
+      "mae_candidate": 57.328329614586465,
+      "mean_pinball_baseline": 20.801742913460536,
+      "mean_pinball_candidate": 20.508940919344507,
+      "rows": 570,
+      "season": 2021,
+      "spearman_baseline": 0.42284774318276375,
+      "spearman_candidate": 0.4365899526773996
+    },
+    {
+      "mae_baseline": 50.43724990689666,
+      "mae_candidate": 51.46680461039896,
+      "mean_pinball_baseline": 17.430668440647295,
+      "mean_pinball_candidate": 17.43680163887107,
+      "rows": 600,
+      "season": 2022,
+      "spearman_baseline": 0.5421674754799887,
+      "spearman_candidate": 0.5837769268891596
+    },
+    {
+      "mae_baseline": 54.65137864005519,
+      "mae_candidate": 55.32725096102801,
+      "mean_pinball_baseline": 19.152954709673295,
+      "mean_pinball_candidate": 19.466521163075125,
+      "rows": 582,
+      "season": 2023,
+      "spearman_baseline": 0.46361521407310863,
+      "spearman_candidate": 0.46592514357491477
+    },
+    {
+      "mae_baseline": 52.90102442677618,
+      "mae_candidate": 51.72530967509667,
+      "mean_pinball_baseline": 18.850156240940866,
+      "mean_pinball_candidate": 18.428662992994802,
+      "rows": 597,
+      "season": 2024,
+      "spearman_baseline": 0.43159055689058307,
+      "spearman_candidate": 0.4742815361039543
+    },
+    {
+      "mae_baseline": 56.20629006748816,
+      "mae_candidate": 54.90142730756523,
+      "mean_pinball_baseline": 19.628056358382192,
+      "mean_pinball_candidate": 19.080937624330087,
+      "rows": 597,
+      "season": 2025,
+      "spearman_baseline": 0.347853013512795,
+      "spearman_candidate": 0.3522361319861576
+    }
+  ],
+  "drafted_pool_right_calls": {
+    "baseline": 0.6793844615824051,
+    "candidate": 0.6878891745215653
+  },
+  "passed": true,
+  "realized": {
+    "baseline": {
+      "early_pick_value": 3245.689166666667,
+      "pool_points": 23285.459166666667,
+      "recall": 0.7001157407407407
+    },
+    "candidate": {
+      "early_pick_value": 3222.6358333333333,
+      "pool_points": 23576.58666666667,
+      "recall": 0.712037037037037
+    }
+  }
+}

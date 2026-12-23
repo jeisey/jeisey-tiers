@@ -8844,3 +8844,59 @@ The numbers were computed twice, by the build and by a separate script, with equ
 * The daily build gains about a minute (one replay of the frozen model per finished week).
 * First visit +0.4 kB; opening the tab 11.8 kB of a new 15 kB budget; nothing raised. The Win My
   Matchup cold-visit headroom is now 2.3 kB.
+
+## ADR-119 — Draft model v2: the team at the draft, a blended model, and one sealed comparison with v1
+
+**Status:** proposed, 2026-12-23; the holdout passed. **Relies on:** ADR-002 (no market input), ADR-018/022 (no
+week-1 files), ADR-029 and ADR-036 (the promotion gate, the spent 2025 holdout), ADR-037 (the
+artifact format). **Changes nothing served:** v1 stays in production.
+
+**Context.** The owner asked for a 2027 draft model shown to beat the 2026 one on completed 2026
+points. Reading v1's errors on past folds showed where it was blind: it did not know which team a
+player was on at the draft, or whether he had one. The 20 players it projected above 80 PPR
+points while they were unsigned in late August (2020–2025) averaged 126 projected and 9 scored.
+
+### Decisions
+
+1. **Read each player's team at the draft from a dated public record.** The last commit of the
+   `dynastyprocess` player-id file before each anchor, pinned by digest, 2020 on (DATA_SOURCES
+   §27). An id may come from the draft slot or an earlier file, never a later one. The first
+   version allowed later files, and that told training which players had lasted.
+2. **Average two kinds of model.** v1's hurdle orders players better; a bagged direct model has
+   lower error on the players who get drafted. Each gets half the weight.
+3. **Correct for the depth chart in a small separate stage**, because only 2025 on has one at the
+   anchor. It learns differences between slots; that year's scoring level is removed first.
+4. **Resample players, not rows, for every interval.** The existing bootstrap counts one player
+   three times, once per scoring preset.
+5. **Seal 2026 until everything was committed.** The protocol, the code, the artifact and the
+   digest of both models' 2026 predictions precede the first read of a 2026 result in the
+   branch's history. 2026 is scored once.
+
+### Rejected
+
+* **Win totals or any betting line.** Forbidden by ADR-002, and a trial kept outside the
+  code found no measurable gain.
+* **Consensus rankings as an input.** Forbidden. They were read only to compare against, outside
+  the repository, and no comparison with them is published (ADR-014).
+* **More lagged statistics, a linear member, a bagged hurdle.** No gain or a loss on the folds.
+* **College production.** Not tried: what the survey found suggested little beyond draft slot.
+
+### Evidence
+
+`docs/experiments/draft-v2-2026-12-23/`. Frozen in `70d76ac`, then scored once.
+
+* **2026, weeks 1–15: every clause passed.** All players, MAE 18.59 → 16.93 (95% interval of the
+  change −2.21 to −1.09) and pinball 6.66 → 6.10; drafted pool, MAE 50.19 → 45.16 (−7.33 to −2.85).
+* **2018–2025 folds:** all players, MAE 21.94 → 21.62 (−0.47 to −0.18); drafted pool, 54.21 → 53.77
+  (−0.98 to +0.10), better in six of eight seasons. A typical year should look more like this.
+* **Against ADP**, on the Scorecard's test: v1 65.3% right, v2 66.4%, ADP 67.7%.
+
+### Consequences
+
+* v2 is stored in `models/shadow/` (44 MB) and nothing reads it. It needs four steps before it
+  can serve the 2027 draft (OPERATIONS §16.17): the full-season check, a refit that includes
+  2026, a 2027 team snapshot, and an owner decision to switch.
+* 2026 is spent. It can train the 2027 model and can no longer judge one.
+* v2 depends on a weekly file kept by volunteers. Without that season's snapshot the build stops
+  rather than running blind.
+* The depth stage has seen one season. The refit gives it a second.
