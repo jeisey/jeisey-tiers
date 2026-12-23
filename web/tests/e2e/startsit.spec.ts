@@ -208,17 +208,17 @@ test.describe("layout", () => {
     expect(clipped).toBe(0);
   });
 
-  // Eight tabs since ADR-116 (seven since ADR-106, six since ADR-100): one row from 600px ("My
-  // Leagues" prints as "Leagues" and "Opportunity" as "Opp" below 1024px); below 600px a sideways
-  // scroll of the row alone — never of the page — with the active tab revealed, and never a
-  // wrapped label. Keeping the tabs at 44px and legible was chosen over squeezing eight into
-  // a phone's width.
-  test("the eight in-season tabs fit one row from 600px, scroll the row alone below it, each on one line", async ({ page }) => {
+  // Nine tabs since ADR-118 (eight since ADR-116, seven since ADR-106): one row from 600px ("My
+  // Leagues" prints as "Leagues", "Opportunity" as "Opp" and "Scorecard" as "Scores" below
+  // 1024px); below 600px a sideways scroll of the row alone — never of the page — with the active
+  // tab revealed, and never a wrapped label. Keeping the tabs at 44px and legible was chosen over
+  // squeezing nine into a phone's width.
+  test("the nine in-season tabs fit one row from 600px, scroll the row alone below it, each on one line", async ({ page }) => {
     for (const width of [320, 360, 390, 480, 600, 768, 1024]) {
       await page.setViewportSize({ width, height: 800 });
       await page.goto(`${IN_SEASON}?view=startsit`);
       const tabs = page.getByRole("tablist", { name: "Board" });
-      await expect(tabs.getByRole("tab")).toHaveCount(8);
+      await expect(tabs.getByRole("tab")).toHaveCount(9);
       const fit = await tabs.evaluate((node) => node.scrollWidth - node.clientWidth);
       if (width >= 600) expect(fit, `the tabs scroll at ${String(width)}px`).toBeLessThanOrEqual(1);
       const page_ = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

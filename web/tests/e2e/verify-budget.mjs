@@ -142,6 +142,9 @@ export const BUDGETS = {
   insightsSlice: 25_000,
   insightsEvidenceAdds: 15_000,
   insightsShareAdds: 8_000,
+  // ADR-118: the Scorecard from the default view (code, stylesheet, one preset's grades). It
+  // names no player, so the slice only grows with the weeks played: 17 on the size model.
+  scorecardAdds: 15_000,
 };
 
 function parseArgs(argv) {
@@ -715,6 +718,33 @@ try {
     await direct.close();
   } catch (error) {
     failures.push(`Win My Matchup's scenarios could not run: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
+  }
+
+  // 3g2. The Scorecard (ADR-118), in a browser of its own: the tab opened from the default view.
+  //      Its slice is the only data it may fetch.
+  try {
+    const manifest = JSON.parse(readFileSync(join(dist, "data", "manifest.json"), "utf-8"));
+    if (manifest.artifacts?.scorecard === undefined) {
+      results.scorecardNote = "this build publishes no scorecard.json: the Scorecard budget was not measured";
+    } else {
+      const reader3 = await browser.newContext();
+      const scorecardPage = await newPage(reader3);
+      const scorecardLog = record();
+      await openDefault(scorecardPage);
+      const start = scorecardLog.mark();
+      await scorecardPage.getByRole("tab", { name: "Scorecard" }).click();
+      await scorecardPage.locator(".sc-panel").first().waitFor();
+      await settle(scorecardPage);
+      const opened = scorecardLog.since(start);
+      check("scorecardAdds", sum(opened), BUDGETS.scorecardAdds);
+      results.scorecardAddsFiles = opened.map((entry) => `${entry.path} ${String(entry.bytes)}`);
+      for (const entry of opened.filter((candidate) => isData(candidate) && !candidate.path.includes("/serve/scorecard/"))) {
+        failures.push(`opening the Scorecard fetched ${entry.path}`);
+      }
+      await reader3.close();
+    }
+  } catch (error) {
+    failures.push(`the Scorecard scenario could not run: ${error instanceof Error ? error.message.split("\n")[0] : String(error)}`);
   }
 
   // 3h. Insights (ADR-116), in a browser of its own: the tab opened from the default view — its

@@ -233,6 +233,42 @@ const GROUPS: readonly Group[] = [
       },
     ],
   },
+  {
+    id: "guide-scorecard",
+    title: "Scorecard",
+    entries: [
+      {
+        term: "Right call",
+        body:
+          "Take two players at the same position. If the one a model ranked higher scored more, that is a right call. Two players who scored exactly the same are not counted, and two a model ranked level count as half. A coin flip gets 50%, and football is random enough that nobody gets near 100%.",
+      },
+      {
+        term: "The simple rule",
+        body:
+          "What a manager could do without a model, graded on exactly the same pairs. For the draft board it is average draft position as it stood at the draft cutoff; for rest of season, points scored up to the week the board was made; for Start/Sit, points per game so far, or last season's before a player's first game.",
+      },
+      {
+        term: "Who is graded",
+        body:
+          "The simple rule's top 24 quarterbacks, 48 running backs, 60 receivers and 24 tight ends, so neither side picks its own test. A player who missed the season stays in the draft and rest-of-season grades with zero points. Start/Sit grades only players who played that week: it answers who to start, not who will be active.",
+      },
+      {
+        term: "What each model is graded on",
+        body:
+          "The draft board (the 12-team one) is one ranking, checked against season points after every week. Each week's rest-of-season board is checked against everything scored after it. Start/Sit is checked one week at a time, using the last projection saved before each kickoff. Past rest-of-season boards are rebuilt from the frozen model, by projected points remaining, and the newest rebuild has to match the published board or that model is not graded.",
+      },
+      {
+        term: "Too close to call",
+        body:
+          "The grade is repeated 1,000 times on different draws of the same players. A model is called ahead or behind only when the middle 95% of those results all fall on one side of zero, and never on fewer than 100 pairs. One season is only one draft, so the draft grade can still move a lot.",
+      },
+      {
+        term: "What it is not",
+        body:
+          "A grade changes nothing: no model, rank, tier or pick reads it, and no model is chosen or tuned by it. Start/Sit's experimental successor is not graded here, because its own test allows it to be scored only twice.",
+      },
+    ],
+  },
 ];
 
 export function BoardGuide(): React.JSX.Element {

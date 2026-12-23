@@ -391,15 +391,15 @@ test("a tier can be opened and closed with a thumb", async ({ page }) => {
 });
 
 /*
- * Eight in-season tabs (ADR-100, ADR-106, ADR-116). The row scrolls rather than shrinking anything:
+ * Nine in-season tabs (ADR-100, ADR-106, ADR-116, ADR-118). The row scrolls rather than shrinking anything:
  * every tab keeps a 44px target, "Opportunity" prints as "Opp" and "My Leagues" as "Leagues"
  * with their full accessible names, and the active tab is scrolled fully into view whichever
  * it is.
  */
-test("eight tabs: full tap targets, short labels with full names, the active tab on screen", async ({
+test("nine tabs: full tap targets, short labels with full names, the active tab on screen", async ({
   page,
 }) => {
-  for (const view of ["ros", "myleagues", "insights", "startsit", "trade", "opportunity", "potw", "data"]) {
+  for (const view of ["ros", "myleagues", "insights", "startsit", "trade", "opportunity", "potw", "scorecard", "data"]) {
     await page.goto(`/scenario/in-season/?view=${view}`);
     const tablist = page.getByRole("tablist", { name: "Board" });
     await expect(tablist).toBeVisible();
@@ -415,6 +415,9 @@ test("eight tabs: full tap targets, short labels with full names, the active tab
   const leagues = page.getByRole("tab", { name: "My Leagues" });
   await expect(leagues).toHaveAccessibleName("My Leagues");
   await expect(leagues.locator(".tab-label-short")).toHaveText("Leagues");
+  const scorecard = page.getByRole("tab", { name: "Scorecard" });
+  await expect(scorecard).toHaveAccessibleName("Scorecard");
+  await expect(scorecard.locator(".tab-label-short")).toHaveText("Scores");
   const overflow = await page.evaluate(
     () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
   );

@@ -142,6 +142,10 @@ test.describe("automated scan", () => {
     ["insights, an older edition's link, evidence open", "/scenario/in-season/?view=insights&story=role-buf-backfield&ed=2026w07", ".ins-link-notice"],
     ["insights, upside under a 10% ceiling", "/scenario/in-season/?view=insights&ins=week&ceil=10", ".ins-story"],
     ["insights, a family not built", "/scenario/in-season-insights-degraded/?view=insights", ".ins-degraded"],
+    // Scorecard (ADR-118): two marks on an axis, three sliders and a grouped table.
+    ["the scorecard", "/scenario/in-season/?view=scorecard", ".sc-panel"],
+    ["the scorecard, a position with a model missing", "/scenario/in-season/?view=scorecard&scoring=std&position=te", ".sc-none"],
+    ["the scorecard before anything is graded", "/?view=scorecard", ".scorecard .notice"],
     ["insights, the share view", "/scenario/in-season/?view=insights&story=pace-00-0000009&ed=2026w08&share=land", ".ins-share-preview[data-ready]"],
   ] as const) {
     test(`${name} has no WCAG A or AA violations`, async ({ page }) => {

@@ -73,6 +73,7 @@ import type {
 // ADR-107: the Skill Tree's definitions are player-independent, so the TypeScript fixtures use
 // the Python golden's exactly — every word the tree prints is the production builder's.
 import { espnFixtureFiles, espnOwnershipMetadata, type EspnFixtureMode } from "./espn";
+import { scorecardRecords } from "./scorecard";
 import { insightRecordsFor, insightsMetadata, type InsightsFixtureMode } from "./insights";
 import { recentFormMetadata, recentFormRecords } from "./recent";
 import goldenSkillTreeDefinitions from "../../../tests/fixtures/artifacts/skill_tree_definitions.json";
@@ -2997,6 +2998,8 @@ export function inSeasonFixtureFiles(
      * could not be built (ESPN readings unavailable) and every other family published.
      */
     readonly insights?: InsightsFixtureMode;
+    /** ADR-118. `absent`: no week graded yet, or the build withheld the Scorecard. */
+    readonly scorecard?: "present" | "absent";
     /** The weekly layer's shape (`WeeklyFixtureMode`): `friday` after a Thursday game, `outage` the 2026-11-06 build. */
     readonly weekly?: WeeklyFixtureMode;
   } = {},
@@ -3049,6 +3052,10 @@ export function inSeasonFixtureFiles(
     ...(insightRecords === null
       ? {}
       : { "insights.json": envelope("insights", "insight_story", insightRecords) }),
+    // ADR-118: the models' grades, read by the Scorecard tab only.
+    ...(options.scorecard === "absent"
+      ? {}
+      : { "scorecard.json": envelope("scorecard", "scorecard_record", scorecardRecords(FIXTURE_THROUGH_WEEK)) }),
     // ADR-112: ESPN's latest readings and the lazily fetched series.
     ...espnFixtureFiles(espn),
     "ros_tiers.json": rosTierEnvelope(),
@@ -3118,5 +3125,7 @@ export function lifecycleFixtureFiles(
           : "every scored week has been played; no rest-of-season horizon remains, so no new rest-of-season board is produced",
       },
     }),
+    // ADR-118: the final grades outlive the in-season bundle.
+    ...(awaiting ? {} : { "scorecard.json": envelope("scorecard", "scorecard_record", scorecardRecords(17)) }),
   };
 }

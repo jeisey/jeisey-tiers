@@ -8824,6 +8824,29 @@ table.sheet.weekboard-table thead th.wb-num {
   display: none;
 }
 
+/* ADR-118: the ninth tab. From 600px the row still fits without scrolling, so on narrow
+   screens above a phone the labels sit closer together instead of being cut. */
+@media (min-width: 560px) and (max-width: 699px) {
+  .tabs {
+    gap: var(--space-2);
+  }
+
+  .tabs button {
+    letter-spacing: 0.03em;
+  }
+}
+
+/* The same on a tablet, where the row count shares the line. */
+@media (min-width: 768px) and (max-width: 899px) {
+  .tabs {
+    gap: var(--space-3);
+  }
+
+  .tabs button {
+    letter-spacing: 0.1em;
+  }
+}
+
 /* ADR-106: "My Leagues" prints as "Leagues" below 1024px, so seven tabs still fit a tablet. */
 @media (max-width: 1023px) {
   .tab-short-tablet .tab-label-short {

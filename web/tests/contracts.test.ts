@@ -47,6 +47,7 @@ const SCHEMA_BY_ARTIFACT: Readonly<Record<ArtifactName, string>> = {
   espn_ownership_series: "espn_ownership_series",
   recent_form: "recent_form_record",
   insights: "insight_story",
+  scorecard: "scorecard_record",
 };
 
 function readJson(path: string): Record<string, unknown> {
