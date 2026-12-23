@@ -66,6 +66,9 @@ test.describe("the reader's flow", () => {
   test("create → roster by keyboard → reload → optimise → apply/undo → second league → switch → Improve → Rising Stars", async ({
     page,
   }) => {
+    // Before the fixture week's first kickoff. On the reader's real clock this passed only until
+    // 2026-11-08; after it every player is locked and there is nothing to propose.
+    await page.clock.setFixedTime(new Date("2026-11-08T12:00:00Z"));
     const requests = dataRequests(page);
     await page.goto(`${IN_SEASON}?view=myleagues`);
     await page.getByRole("button", { name: "Create a league" }).click();

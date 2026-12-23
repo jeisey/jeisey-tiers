@@ -1439,6 +1439,28 @@ is the number of qualifying packages plus `O(n²)` index work. On small universe
 brute force exactly (identical qualifying count and identical top 200, every shape, preset,
 range and composition), so ranking recall is 100%; the only approximation is §36.3's.
 
+## 37. How the served models are graded in season (`right_calls_v1`, ADR-118)
+
+Not a modelling metric. The Scorecard reports, daily, how often each served ranking put two players
+at a position the right way round, beside a simple rule on the same pairs. Sections 1–36 keep their
+own metrics: selection, calibration and promotion never read it.
+
+* **Pairs.** Same position, scoring preset and week, from the simple rule's top 24 QB, 48 RB, 60 WR
+  and 24 TE. Outcomes level to the cent are dropped; a level ranking scores half. `ALL` pools the
+  positions' pairs, so receivers and backs weigh most.
+* **Outcomes.** Draft: points from week 1 through the graded week, zero when absent. Rest of season:
+  points in every finished week after the board's cutoff, zero when absent. Start/Sit: that game's
+  points, for players who appeared (`appearances`, the weekly model's own rule).
+* **Rankings.** Draft: the published `redraft-12` fair rank against the draft-anchor ADP. Rest of
+  season: the frozen artifact replayed at each cutoff, by median remaining points (the published rank
+  is simulated VORP; the two agree on about 99% of graded pairs). Start/Sit: the median of the last
+  retained `weekly-startsit-v1` row built before the player's kickoff, one per player and week.
+* **Interval.** 1,000 seeded draws of player weights within position, applied to both sides of every
+  pair and every week, so a player's whole season moves together. It covers which players were
+  drawn, not which season: one season is one draft.
+* **Weekly points are noisy.** With perfect knowledge of every player's true mean, a pairwise hit
+  rate is still far below 100%, so the simple rule's rate is the reference, not perfection.
+
 ## 38. Draft model v2: `intrinsic-anchor-blend-v2` (ADR-119)
 
 A shadow candidate for the 2027 draft. The site serves v1 until it is promoted. Code:

@@ -74,7 +74,9 @@ This supports a daily pre-draft refresh but makes a second current injury/status
 > nflreadpy entry's `client_settings.retry` and applied by `ffdraft.sources.nflverse_http`:
 > 4 retries with 0s/2s/4s/8s backoff on 429 and 5xx, and **never** on 404, because a
 > per-season file that has not been published yet answers 404 legitimately and a file that
-> has moved should say so immediately.
+> has moved should say so immediately. Since 2026-12-01 the budget also covers a 200 whose body
+> is not a complete parquet file (both refreshes that day were lost to one) and a connection
+> dropped while the body was being read.
 
 ## 4. ffopportunity usage
 

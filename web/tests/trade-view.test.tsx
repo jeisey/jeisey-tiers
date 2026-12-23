@@ -67,6 +67,8 @@ describe("navigation", () => {
       "Trade",
       "OpportunityOpp",
       "POTW",
+      // ADR-118: the Scorecard beside Data.
+      "ScorecardScores",
       "Data",
     ]);
     expect(screen.getByRole("tab", { name: "Opportunity" })).toBeDefined();

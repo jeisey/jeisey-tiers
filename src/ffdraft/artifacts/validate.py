@@ -45,6 +45,7 @@ from ffdraft.artifacts.schemas import (
     validate_envelope,
     validate_records,
 )
+from ffdraft.artifacts.scorecard_checks import scorecard_cross_checks, scorecard_record_checks
 from ffdraft.artifacts.serving import validate_serving_layout
 from ffdraft.artifacts.skilltree_checks import (
     skilltree_cross_checks,
@@ -145,6 +146,10 @@ _IN_SEASON_ARTIFACTS = frozenset(
     },
 )
 
+#: ADR-118. Neither bundle's: the Scorecard grades both, is built after both, and is still built
+#: after the last scored week, when there is no in-season bundle. It carries its own build id.
+_STANDALONE_ARTIFACTS = frozenset({"scorecard"})
+
 #: Two sums of one set of weekly rows, one rounded per week and one per season. Five
 #: hundredths is far past any rounding and far short of one reception.
 _USAGE_POINTS_TOLERANCE = 0.05
@@ -244,6 +249,7 @@ def validate_artifact_directory(
     gate.extend(actuals_cross_checks(envelopes))
     gate.extend(recent_cross_checks(envelopes))
     gate.extend(insight_cross_checks(envelopes))
+    gate.extend(scorecard_cross_checks(envelopes))
     gate.extend(skilltree_cross_checks(envelopes))
     gate.extend(ownership_cross_checks(envelopes))
     gate.extend(
@@ -427,6 +433,8 @@ def _semantic_checks(
             return recent_record_checks(records, stage)
         case "insights":
             return insight_record_checks(records, stage)
+        case "scorecard":
+            return scorecard_record_checks(records, stage)
         case "player_skill_tree":
             return skilltree_record_checks(records, stage)
         case "skill_tree_definitions":
@@ -1725,7 +1733,7 @@ def _build_metadata_checks(
     draft_envelopes = {
         artifact: envelope
         for artifact, envelope in envelopes.items()
-        if artifact not in _IN_SEASON_ARTIFACTS
+        if artifact not in _IN_SEASON_ARTIFACTS | _STANDALONE_ARTIFACTS
         and not (artifact == _PORTRAIT_ARTIFACT and portraits_in_season)
     }
     if not path.is_file():

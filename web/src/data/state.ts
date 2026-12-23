@@ -45,6 +45,8 @@ export const VIEWS = [
   "myleagues",
   // ADR-116: the in-season Insights feed.
   "insights",
+  // ADR-118: how often each model's ranking turned out right. Shared by both modes, like Data.
+  "scorecard",
   "data",
 ] as const;
 export type ViewId = (typeof VIEWS)[number];

@@ -321,6 +321,23 @@ def test_a_written_weekly_layer_must_reach_the_package(workflow_dir):
     assert 'test -f "web/dist/data/weekly_projections.json"' in text
 
 
+def test_the_scorecard_is_graded_daily_and_outlives_the_ros_board(workflows, workflow_dir):
+    """ADR-118: after both boards, before packaging, and still there once the season is over."""
+    steps = workflows["daily-refresh.yml"]["jobs"]["build"]["steps"]
+    names = [step.get("name") for step in steps]
+    grade = names.index("Grade the models against the season so far")
+    assert names.index("Build the arbitrage board") < grade
+    assert names.index("Build the rest-of-season board") < grade
+    assert grade < names.index("Package the served layout")
+    step = steps[grade]
+    # `snapshot_week` is empty after the last scored week, which is when the final grades land.
+    assert step["if"] == "${{ needs.capture.outputs.mode == 'in_season' }}"
+    assert "build-scorecard" in step["run"]
+    assert "--store market-data" in step["run"]
+    # Written means packaged.
+    assert 'test -f "web/dist/data/scorecard.json"' in _code(workflow_dir / "daily-refresh.yml")
+
+
 def test_only_in_season_mfl_capture_failure_is_nonblocking(workflows):
     """An empty draft feed cannot freeze a ROS refresh; preseason still fails closed.
 

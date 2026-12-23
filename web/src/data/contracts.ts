@@ -56,6 +56,7 @@ export const RECORD_SCHEMA_VERSIONS = {
   recent_form: "1.0",
   // ADR-116: the Insights stories (`insight_story`).
   insights: "1.0",
+  scorecard: "1.0",
 } as const;
 
 export type ScoringPreset = "STD" | "HALF" | "PPR";
@@ -84,7 +85,8 @@ export type ArtifactName =
   | "espn_ownership"
   | "espn_ownership_series"
   | "recent_form"
-  | "insights";
+  | "insights"
+  | "scorecard";
 
 /** The four states `season_state_v1` derives from the NFL schedule and a timestamp. */
 export type SeasonState =
@@ -2750,6 +2752,34 @@ export const INSIGHT_STORY_FIELDS_COMPLETE: NoMissingKeys<
   typeof INSIGHT_STORY_FIELDS
 > = true;
 
+export const SCORECARD_FIELDS = [
+  "schema_version",
+  "build_id",
+  "season",
+  "through_week",
+  "scoring_preset",
+  "model",
+  "position",
+  "rule_version",
+  "model_version",
+  "yardstick",
+  "pool_size",
+  "calls",
+  "right_calls",
+  "yardstick_right_calls",
+  "right_rate",
+  "yardstick_rate",
+  "gap",
+  "gap_low",
+  "gap_high",
+  "verdict",
+  "weeks",
+] as const satisfies readonly (keyof ScorecardRecord)[];
+export const SCORECARD_FIELDS_COMPLETE: NoMissingKeys<
+  ScorecardRecord,
+  typeof SCORECARD_FIELDS
+> = true;
+
 export const ARTIFACT_FIELDS: Readonly<Record<ArtifactName, readonly string[]>> = {
   tiers: TIER_FIELDS,
   arbitrage: ARBITRAGE_FIELDS,
@@ -2772,6 +2802,7 @@ export const ARTIFACT_FIELDS: Readonly<Record<ArtifactName, readonly string[]>> 
   espn_ownership_series: ESPN_OWNERSHIP_SERIES_FIELDS,
   recent_form: RECENT_FORM_FIELDS,
   insights: INSIGHT_STORY_FIELDS,
+  scorecard: SCORECARD_FIELDS,
 };
 
 export const ARTIFACT_FILENAMES: Readonly<Record<ArtifactName, string>> = {
@@ -2796,6 +2827,7 @@ export const ARTIFACT_FILENAMES: Readonly<Record<ArtifactName, string>> = {
   espn_ownership_series: "espn_ownership_series.json",
   recent_form: "recent_form.json",
   insights: "insights.json",
+  scorecard: "scorecard.json",
 };
 
 export const BUILD_METADATA_FILENAME = "build_metadata.json";
@@ -2809,3 +2841,53 @@ export const BUILD_METADATA_FILENAME = "build_metadata.json";
  * or either alone, and each says so for itself.
  */
 export const ROS_BUILD_METADATA_FILENAME = "ros_build_metadata.json";
+
+// ----------------------------------------------------------------------------- Scorecard (ADR-118)
+
+/** The served models the Scorecard grades. The shadow start/sit challenger is never one. */
+export type ScorecardModel = "draft" | "ros" | "start_sit";
+
+/** The simple rule each model is graded beside, on the same pairs of players. */
+export type ScorecardYardstick = "adp" | "season_points" | "season_average";
+
+export type ScorecardVerdict = "ahead" | "behind" | "too_close";
+
+/** One graded week. For the draft, the season to date after that week. */
+export interface ScorecardWeek {
+  readonly week: number;
+  readonly calls: number;
+  readonly right_calls: number;
+  readonly yardstick_right_calls: number;
+  readonly right_rate: number;
+  readonly yardstick_rate: number;
+}
+
+/** `scorecard.json`: one model at one position in one scoring preset, under `right_calls_v1`. */
+export interface ScorecardRecord {
+  readonly schema_version: string;
+  readonly build_id: string;
+  readonly season: number;
+  /** The last finished week graded. */
+  readonly through_week: number;
+  readonly scoring_preset: ScoringPreset;
+  readonly model: ScorecardModel;
+  /** `ALL` adds the four positions' counts; players are only compared within a position. */
+  readonly position: Position | "ALL";
+  readonly rule_version: string;
+  readonly model_version: string;
+  readonly yardstick: ScorecardYardstick;
+  readonly pool_size: number;
+  /** Pairs graded, and how many each had the right way round (a level pair counts as half). */
+  readonly calls: number;
+  readonly right_calls: number;
+  readonly yardstick_right_calls: number;
+  /** Fractions of `calls`. 0.5 is a coin flip. */
+  readonly right_rate: number;
+  readonly yardstick_rate: number;
+  /** `right_rate - yardstick_rate`, with the 95% interval that decides `verdict`. */
+  readonly gap: number;
+  readonly gap_low: number;
+  readonly gap_high: number;
+  readonly verdict: ScorecardVerdict;
+  readonly weeks: readonly ScorecardWeek[];
+}

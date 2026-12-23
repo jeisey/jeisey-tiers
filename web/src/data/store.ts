@@ -184,6 +184,10 @@ export function requiredKeys(manifest: Manifest, context: NeedContext): readonly
       // its own numbers, so the feed fetches no projection, card, usage or Skill Tree file.
       wanted.push(`insights/${context.scoring}`);
       break;
+    case "scorecard":
+      // ADR-118: one scoring preset's grades. They name no player and depend on no league size.
+      wanted.push(`scorecard/${context.scoring}`);
+      break;
     case "myleagues":
       if (context.leagueFiles === false) break;
       // ADR-106: the active league's block and scoring only. The lineup and matchups read the
@@ -275,6 +279,17 @@ export interface InsightsSource {
    * decoded rows, or none when the build published no slice for the preset.
    */
   readonly loadEvidence: () => Promise<readonly Record<string, unknown>[]>;
+}
+
+/** The Scorecard's input (ADR-118), raw: the lazy view parses every row itself. */
+export interface ScorecardSource {
+  /** The build published `scorecard.json` at all. */
+  readonly published: boolean;
+  /** Its envelope version is one this page reads. */
+  readonly compatible: boolean;
+  /** When the grades were built, from the artifact's own envelope. */
+  readonly generatedAt: string | null;
+  readonly rows: readonly Record<string, unknown>[];
 }
 
 /** Families whose arrival changes nothing any subscriber renders (ADR-107, ADR-112). */
@@ -518,6 +533,17 @@ export class DataStore {
       meta: (this.manifest.ros_build_metadata as { insights?: unknown } | undefined)?.insights ?? null,
       fullMeta: this.sliceMeta.get(key) ?? null,
       loadEvidence,
+    };
+  }
+
+  /** One scoring preset's grades as loaded (ADR-118). Published with or without an in-season bundle. */
+  scorecardSource(scoring: ScoringPreset): ScorecardSource {
+    const header = this.manifest.artifacts.scorecard;
+    return {
+      published: header !== undefined,
+      compatible: supported(header),
+      generatedAt: header?.generated_at_utc ?? null,
+      rows: this.tables.get(`scorecard/${scoring}`) ?? [],
     };
   }
 

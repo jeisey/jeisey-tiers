@@ -44,7 +44,7 @@ the model or the result.
 
 ## Against the market
 
-The Scorecard (ADR-118, a separate branch) grades a draft board by the share of same-position pairs
+The site's Scorecard (ADR-118) grades a draft board by the share of same-position pairs
 it ordered correctly, on ADP's own top players, beside ADP. Its grade for v1 in PPR reproduces
 exactly here, and v2 was put through the same code:
 

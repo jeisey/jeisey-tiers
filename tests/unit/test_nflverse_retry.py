@@ -24,6 +24,7 @@ import yaml
 from ffdraft.paths import repo_root
 from ffdraft.sources.nflverse_http import (
     NFLVERSE_RETRY,
+    CompleteBodySession,
     NflverseRetryPolicy,
     install_retry_policy,
     nflverse_loaders,
@@ -169,6 +170,7 @@ def test_the_registry_states_the_same_budget_the_code_applies() -> None:
     assert declared["retries"] == NFLVERSE_RETRY.retries
     assert declared["backoff_factor"] == NFLVERSE_RETRY.backoff_factor
     assert tuple(declared["retry_statuses"]) == NFLVERSE_RETRY.retry_statuses
+    assert declared["retry_incomplete_body"] is True
     assert declared["never_retried"] == [404]
     assert not set(declared["never_retried"]) & set(NFLVERSE_RETRY.retry_statuses)
 
@@ -276,3 +278,132 @@ def test_a_spent_budget_still_stops_the_capture(scripted_server, borrowed_downlo
         borrowed_downloader.download("nflverse-data", "players/players")
 
     assert len(handler.seen) == IMPATIENT.max_attempts
+
+
+# --------------------------------------------------------------------------------------
+# A 200 is not proof of a file
+#
+# 2026-12-01, `daily-refresh` runs 46647947179 and 46706956607: nflverse assets answered 200
+# with a body that was not a whole parquet file, and the refresh died on the first one because
+# only the status was ever judged. The server here scripts the *body* rather than the status.
+# --------------------------------------------------------------------------------------
+
+
+def _parquet() -> bytes:
+    payload = io.BytesIO()
+    pl.DataFrame({"game_id": [f"2026_12_{n:04d}" for n in range(2000)]}).write_parquet(payload)
+    return payload.getvalue()
+
+
+WHOLE = _parquet()
+CUT = WHOLE[: len(WHOLE) // 2]
+
+
+class _ScriptedBody(BaseHTTPRequestHandler):
+    """Answers ``whole``, ``cut`` (short body, honest length), ``dropped`` (short body, the
+    whole file's length) or ``moved`` (a redirect to ``/signed``), repeating the last."""
+
+    script: list[str] = []
+    seen: list[str] = []
+
+    def do_GET(self) -> None:  # noqa: N802 - BaseHTTPRequestHandler's spelling
+        kind = type(self).script[min(len(type(self).seen), len(type(self).script) - 1)]
+        type(self).seen.append(self.path)
+        if kind == "moved":
+            self.send_response(302)
+            self.send_header("Location", "/signed?sig=1")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        body = WHOLE if kind == "whole" else CUT
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(WHOLE if kind == "dropped" else body)))
+        self.end_headers()
+        self.wfile.write(body)
+        self.close_connection = True
+
+    def log_message(self, *args: Any) -> None:
+        """Silence the default stderr access log."""
+
+
+@pytest.fixture
+def body_server():
+    servers: list[tuple[ThreadingHTTPServer, threading.Thread]] = []
+
+    def start(script: list[str]) -> tuple[str, type[_ScriptedBody]]:
+        handler = type("BodyOnce", (_ScriptedBody,), {"script": script, "seen": []})
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        servers.append((server, thread))
+        return f"http://{server.server_address[0]}:{server.server_address[1]}/", handler
+
+    yield start
+    for server, thread in servers:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+
+
+def _point_at(downloader: Any, base: str) -> None:
+    downloader.BASE_URLS = dict(downloader.BASE_URLS, **{"nflverse-data": base})
+
+
+def test_december_1_would_have_survived(body_server, borrowed_downloader) -> None:
+    """The failure of 2026-12-01, replayed through the real loader path."""
+    base, handler = body_server(["cut", "whole"])
+    _point_at(borrowed_downloader, base)
+
+    # As `nflreadpy` ships it: the 200 is believed, and the error is the one both runs died on.
+    borrowed_downloader.session = requests.Session()
+    with pytest.raises(ValueError, match="The file must end with PAR1"):
+        borrowed_downloader.download("nflverse-data", "schedules/games")
+    assert len(handler.seen) == 1
+
+    handler.seen.clear()
+    install_retry_policy(IMPATIENT, force=True)
+    assert borrowed_downloader.download("nflverse-data", "schedules/games").height == 2000
+    assert len(handler.seen) == 2
+
+
+def test_a_connection_dropped_mid_body_is_survived(body_server, borrowed_downloader) -> None:
+    """urllib3 stops counting once the headers are in, so this never reached the budget."""
+    base, handler = body_server(["dropped", "whole"])
+    _point_at(borrowed_downloader, base)
+    install_retry_policy(IMPATIENT, force=True)
+
+    assert borrowed_downloader.download("nflverse-data", "schedules/games").height == 2000
+    assert len(handler.seen) == 2
+
+
+def test_a_file_that_stays_broken_still_fails_and_names_itself(
+    body_server, borrowed_downloader
+) -> None:
+    base, handler = body_server(["cut"])
+    _point_at(borrowed_downloader, base)
+    install_retry_policy(IMPATIENT, force=True)
+
+    with pytest.raises(ConnectionError, match=r"games\.parquet: HTTP 200 with \d+ bytes"):
+        borrowed_downloader.download("nflverse-data", "schedules/games")
+    assert len(handler.seen) == IMPATIENT.max_attempts
+
+
+def test_asking_again_starts_from_the_address_that_was_asked_for(body_server) -> None:
+    """A release asset redirects to a signed, short-lived URL with no ``.parquet`` path."""
+    base, handler = body_server(["moved", "cut", "moved", "whole"])
+
+    response = CompleteBodySession(IMPATIENT).get(f"{base}schedules/games.parquet", timeout=5)
+
+    assert response.content == WHOLE
+    assert handler.seen == ["/schedules/games.parquet", "/signed?sig=1"] * 2
+
+
+def test_only_parquet_addresses_are_held_to_the_parquet_format(body_server) -> None:
+    base, handler = body_server(["cut"])
+
+    assert CompleteBodySession(IMPATIENT).get(f"{base}db_playerids.csv", timeout=5).content == CUT
+    assert len(handler.seen) == 1
+
+
+def test_the_declared_schedule_is_urllib3s_own() -> None:
+    assert [NFLVERSE_RETRY.backoff_seconds(n) for n in (1, 2, 3, 4)] == [0.0, 2.0, 4.0, 8.0]

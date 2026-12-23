@@ -454,6 +454,7 @@ jobs:
       ros_rows: ${{ steps.facts.outputs.ros_rows }}
       ros_through_week: ${{ steps.facts.outputs.ros_through_week }}
       weekly_rows: ${{ steps.facts.outputs.weekly_rows }}
+      scorecard: ${{ steps.facts.outputs.scorecard }}
       weekly_target_week: ${{ steps.facts.outputs.weekly_target_week }}
       weekly_context_rows: ${{ steps.facts.outputs.weekly_context_rows }}
       weekly_explained: ${{ steps.facts.outputs.weekly_explained }}
@@ -628,6 +629,28 @@ jobs:
           if-no-files-found: ignore
           retention-days: 1
 
+      # ---- The Scorecard (ADR-118) --------------------------------------------------------
+      #
+      # How often each served model's ranking turned out right, regraded every day over the
+      # weeks that have finished. After both boards because it reads them, and on `mode`
+      # rather than `snapshot_week` on purpose: the season's final grades arrive after the last
+      # scored week, when there is no rest-of-season board left to build.
+      #
+      # It grades and nothing else. No model, board or cohort rule reads the result, and it
+      # never touches the shadow start/sit challenger, whose own evaluation allows two looks
+      # (`weekly-v2-prospective.yml`). A failure inside the command is a warning that withholds
+      # `scorecard.json` and costs no board.
+      - name: Grade the models against the season so far
+        if: ${{ needs.capture.outputs.mode == 'in_season' }}
+        env:
+          NFLREADPY_CACHE: filesystem
+          NFLREADPY_CACHE_DIR: ${{ runner.temp }}/nflreadpy-cache
+        run: |
+          set -euo pipefail
+          uv run ffdraft build-scorecard \
+            --season "${{ needs.capture.outputs.season }}" \
+            --store market-data | tee build-scorecard.log
+
       # ---- The served layout (ADR-098) ----------------------------------------------------
       #
       # The site reads nothing but `data/manifest.json` and the content-addressed slices and
@@ -726,6 +749,10 @@ jobs:
           else:
               print("weekly_rows=0")
               print("weekly_target_week=")
+          # ADR-118: withheld on a warning too, so the summary says how far the grades run.
+          scorecard = data / "scorecard.json"
+          graded = json.loads(scorecard.read_text(encoding="utf-8"))["records"] if scorecard.is_file() else []
+          print(f"scorecard={'through week ' + str(graded[0]['through_week']) if graded else 'not published'}")
           # ADR-099: the game-day context, the explanations and the private shadow's summary.
           context = data / "weekly_context.json"
           print(f"weekly_context_rows={count('weekly_context.json') if context.is_file() else 0}")
@@ -778,6 +805,11 @@ jobs:
           if [ -f "web/public/data/weekly_projections.json" ]; then
             test -f "web/dist/data/weekly_projections.json" \
               || { echo "::error::web/dist/data/weekly_projections.json missing from the build"; exit 1; }
+          fi
+          # The Scorecard is optional too (ADR-118), and packaged whenever it was written.
+          if [ -f "web/public/data/scorecard.json" ]; then
+            test -f "web/dist/data/scorecard.json" \
+              || { echo "::error::web/dist/data/scorecard.json missing from the build"; exit 1; }
           fi
           # The served layout (ADR-098): the manifest, and every file it names. The page loads
           # nothing else, so one missing slice is a view that cannot open.
@@ -864,7 +896,7 @@ jobs:
           cp -r web/public/data build-record/data 2>/dev/null || true
           cp -r "${RUNNER_TEMP}/market-cohorts" build-record/market-cohorts 2>/dev/null || true
           cp budget.json build-record/budget.json 2>/dev/null || true
-          for log in build-current build-arbitrage build-ros cohorts package validate budget; do
+          for log in build-current build-arbitrage build-ros build-scorecard cohorts package validate budget; do
             cp "${log}.log" build-record/ 2>/dev/null || true
           done
           # The store's manifests only — provenance, content hashes, per-cohort draft and
@@ -1048,6 +1080,7 @@ jobs:
             --fact "ros_through_week=${{ needs.build.outputs.ros_through_week || 'not built' }}" \
             --fact "ros_rows=${{ needs.build.outputs.ros_rows || '0' }}" \
             --fact "weekly_rows=${{ needs.build.outputs.weekly_rows || '0' }}" \
+            --fact "scorecard=${{ needs.build.outputs.scorecard || 'not published' }}" \
             --fact "weekly_target_week=${{ needs.build.outputs.weekly_target_week || 'not published' }}" \
             --fact "refresh_kind=${{ needs.capture.outputs.kind }}" \
             --fact "forecast_capture=${{ needs.capture.outputs.forecast_capture || 'not run' }}" \

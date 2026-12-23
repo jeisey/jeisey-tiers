@@ -238,6 +238,9 @@ test("serves correctly from the project Pages base path", async ({ page }) => {
  * three; the behaviour itself is proved in `leagues.spec.ts`.
  */
 test("My Leagues keeps an applied lineup, and its slot dialog holds and returns focus", async ({ page }) => {
+  // Before the fixture week's first kickoff: once a game starts its players are locked, and on
+  // the reader's real clock that has been true since 2026-11-08.
+  await page.clock.setFixedTime(new Date("2026-11-08T12:00:00Z"));
   await seed(page, [{ ...OFFICE, rising: true }]);
   await page.goto(`${IN_SEASON}?view=myleagues`);
   const best = page.locator(".lg-auto-none");

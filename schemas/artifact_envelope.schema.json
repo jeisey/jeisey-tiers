@@ -39,7 +39,8 @@
         "espn_ownership",
         "espn_ownership_series",
         "recent_form",
-        "insights"
+        "insights",
+        "scorecard"
       ]
     },
     "record_schema": {
