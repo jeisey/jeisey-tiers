@@ -536,6 +536,13 @@ Never put secrets/raw tokens in summaries/logs.
 > change. The retry changes when the refresh gives up, never what it publishes: no mirror is
 > substituted and no cached copy is served, so a spent budget still fails the job and still
 > leaves the previous site live.
+>
+> **A 200 with a broken body counts as transient too (2026-12-01).** Both refreshes that day
+> failed in the build job with `parquet: File out of specification: The file must end with
+> PAR1` — two different nflverse files, five hours apart, each answering 200 with a body that
+> was not the file. The same budget now covers that, and a connection dropped mid-body. If the
+> error still appears (`HTTP 200 with N bytes that are not a complete parquet file; gave up
+> after 5 attempt(s)`), the upstream asset itself is broken: wait for nflverse and re-run.
 
 ### Model artifact mismatch
 
@@ -1292,7 +1299,7 @@ over (a final look, or a decisive first), runs return at once without downloadin
 | summary or issue says | meaning | action |
 |---|---|---|
 | progress only, "No look was due" | still collecting | none |
-| first look, **insufficient evidence** | not decided; not a rejection | none; the final look follows after week 18 |
+| first look, **insufficient evidence** | not decided; not a rejection | none; the final look follows after week 17, the last fantasy week |
 | **promote** | v2 beat v1 under the frozen rule | a reviewed change: `--export` the verdicts, regenerate the v2 card, serve v2 with v1 as challenger |
 | **reject** | v2 is worse than v1 | retire the v2 shadow; v1 stays |
 | final look, **insufficient evidence** | the season ended undecided | v1 stays; the evaluation is closed |
